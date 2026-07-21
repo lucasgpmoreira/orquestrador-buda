@@ -1,0 +1,2 @@
+ssh-keygen -t ed25519 -N "" -f ~/.ssh/id_ed25519   # se ainda não tiver chave
+ssh-copy-id sirc4120@100.110.173.12                # digita sirc4120 aqui, 1x
