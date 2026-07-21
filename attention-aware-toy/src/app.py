@@ -29,6 +29,8 @@ from src.config import (
     ATTENTION_DURATION_SECONDS,
     ATTENTION_THRESHOLD,
     CAMERA_INDEX,
+    CAPTURE_HEIGHT,
+    CAPTURE_WIDTH,
     EMOTION_SAMPLE_FPS,
     EMOTION_SMOOTH_SECONDS,
     INTERACTION_COOLDOWN,
@@ -294,6 +296,18 @@ def _camera_worker(
         stop_event.set()
         camera.release()
         return
+
+    # Resolução de captura (opt-in). Padrão da webcam costuma ser 640x480, onde a
+    # mão do visitante LONGE vira poucos pixels e o detector de mudra falha. Subir
+    # a resolução dá mais pixels na mão. CUIDADO: a atenção/emoção processam o
+    # frame, então resolução maior = mais CPU (pode derrubar o FPS do gaze na Pi).
+    # 0 = não força nada (comportamento atual).
+    if CAPTURE_WIDTH and CAPTURE_HEIGHT:
+        camera.set(cv2.CAP_PROP_FRAME_WIDTH, CAPTURE_WIDTH)
+        camera.set(cv2.CAP_PROP_FRAME_HEIGHT, CAPTURE_HEIGHT)
+        real_w = int(camera.get(cv2.CAP_PROP_FRAME_WIDTH))
+        real_h = int(camera.get(cv2.CAP_PROP_FRAME_HEIGHT))
+        print(f"Câmera: pedido {CAPTURE_WIDTH}x{CAPTURE_HEIGHT}, real {real_w}x{real_h}.")
 
     try:
         while not stop_event.is_set():

@@ -26,6 +26,11 @@ def _env_bool(name: str, default: bool) -> bool:
 
 # --- Camera / attention gating (moved from app.py) ---
 CAMERA_INDEX = _env_int("CAMERA_INDEX", 0)
+# Resolução de captura. 0 = usa o padrão da webcam (~640x480). Subir dá mais
+# pixels na mão do visitante longe (ajuda o detector de mudra), ao custo de mais
+# CPU na atenção/emoção. Ex.: CAPTURE_WIDTH=1280 CAPTURE_HEIGHT=720
+CAPTURE_WIDTH = _env_int("CAPTURE_WIDTH", 0)
+CAPTURE_HEIGHT = _env_int("CAPTURE_HEIGHT", 0)
 # Score MÍNIMO (0..1) para o estado virar ATTENDING (o gatilho de gaze). MENOR =
 # MENOS sensível/exigente, dispara mais fácil. Calibre no local vendo o score no
 # painel: ATTENTION_THRESHOLD=0.6 python -m src.app
