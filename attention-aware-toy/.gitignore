@@ -220,3 +220,6 @@ __marimo__/
 # Runtime profiling output
 logs/*.jsonl
 !logs/.gitkeep
+
+# Config local por-máquina (fora do git); use raspberry.env.example como modelo
+raspberry.env
