@@ -1,0 +1,44 @@
+# =============================================================================
+# .dockerignore — Arquivos excluídos do contexto de build do Docker
+# Reduz o tamanho do contexto e acelera o build
+# =============================================================================
+
+# Modelos treinados (não precisam ir para a imagem, são montados via volume)
+modelos/
+
+# Cache e logs locais
+.cache/
+logs/
+runs/
+wandb/
+*.log
+
+# Arquivos do Git
+.git/
+.gitignore
+.gitattributes
+
+# Ambientes virtuais Python
+venv/
+.venv/
+
+# Arquivos de ambiente com segredos
+.env
+
+# Config é montado como volume no docker-compose — não precisa ir para a imagem
+config/
+
+# Documentação e arquivos de exemplo que não são necessários no container
+README.md
+testes/
+
+# Arquivos do sistema operacional
+.DS_Store
+Thumbs.db
+
+# IDEs
+.idea/
+.vscode/
+
+# Claude Code
+.claude/

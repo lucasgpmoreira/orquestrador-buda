@@ -1,0 +1,48 @@
+# =============================================================================
+# Configurações de Treinamento do Modelo
+# =============================================================================
+# Este arquivo define os hiperparâmetros padrão usados durante o fine-tuning.
+# Você pode sobrescrever qualquer valor aqui sem alterar o código.
+# =============================================================================
+
+# Modelo base do HuggingFace a ser utilizado como ponto de partida.
+# Recomendado: GPT-2 pré-treinado em português (124M parâmetros).
+# Alternativa multilíngue: "facebook/opt-125m"
+modelo_base: "gpt2-medium"
+
+# --- Configurações do LoRA (Low-Rank Adaptation) ---
+# LoRA permite treinar apenas uma pequena fração dos parâmetros do modelo,
+# tornando o treinamento muito mais leve e rápido.
+lora:
+  r: 32                              # Rank das matrizes de adaptação (maior = mais capacidade, mais memória)
+  lora_alpha: 64                     # Escala do LoRA (geralmente 2x o rank)
+  target_modules: ["c_attn", "c_proj"]  # Camadas do GPT-2 onde o LoRA é aplicado
+  lora_dropout: 0.05                 # Dropout para regularização (reduz overfitting)
+  bias: "none"                       # Não treina os bias layers
+
+# --- Hiperparâmetros de Treinamento ---
+treinamento:
+  num_train_epochs: 60               # Número de épocas. Para datasets pequenos (poucos KB) são necessárias
+                                     # MUITAS épocas para o modelo realmente aprender o conteúdo.
+  per_device_train_batch_size: 2     # Amostras por passo de gradiente (reduza para 1 se faltar memória)
+  gradient_accumulation_steps: 1     # Acumula gradientes antes de atualizar (batch efetivo = batch * este valor).
+                                     # Mantenha baixo em dataset pequeno, senão sobram pouquíssimos passos.
+  learning_rate: 0.0003             # Taxa de aprendizado (3e-4 ajuda o LoRA a fixar o conteúdo mais rápido)
+  warmup_steps: 20                  # Passos de aquecimento antes da taxa de aprendizado atingir o máximo
+  logging_steps: 10                 # Frequência de log do loss durante o treinamento
+  save_steps: 100                   # Frequência de salvamento de checkpoints intermediários
+  block_size: 128                   # Comprimento máximo de sequência em tokens. Menor = mais blocos de
+                                     # treino a partir do mesmo texto (essencial para datasets pequenos).
+  save_total_limit: 2               # Máximo de checkpoints mantidos em disco (os mais antigos são removidos)
+  output_dir: "/modelos"            # Diretório raiz de saída (dentro do container)
+
+# --- Configurações de Geração de Texto ---
+# Usadas tanto no servidor quanto no script de inferência rápida.
+geracao:
+  max_novos_tokens: 120             # Máximo de tokens gerados por resposta (menor = menos chance de divagar)
+  temperatura: 0.3                  # Controla a criatividade (0.1=mais focado, 1.5=mais criativo).
+                                    # BAIXO para um modelo pequeno que deve recitar conteúdo, não inventar.
+  top_p: 0.85                       # Nucleus sampling: mantém os tokens com probabilidade cumulativa até top_p
+  top_k: 20                         # Top-K sampling: considera apenas os K tokens mais prováveis
+  repetition_penalty: 1.3           # Penaliza repetições (importante para evitar loops em fine-tuning)
+  do_sample: true                   # Usa amostragem (true=mais criativo, false=sempre o token mais provável)

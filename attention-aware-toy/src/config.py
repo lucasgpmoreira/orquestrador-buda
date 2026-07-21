@@ -1,0 +1,90 @@
+"""Runtime configuration for the Buddha robot orchestrator (env vars with defaults)."""
+
+import os
+
+
+def _env_float(name: str, default: float) -> float:
+    try:
+        return float(os.environ.get(name, default))
+    except ValueError:
+        return default
+
+
+def _env_int(name: str, default: int) -> int:
+    try:
+        return int(os.environ.get(name, default))
+    except ValueError:
+        return default
+
+
+def _env_bool(name: str, default: bool) -> bool:
+    value = os.environ.get(name)
+    if value is None:
+        return default
+    return value.strip().lower() in ("1", "true", "yes", "on")
+
+
+# --- Camera / attention gating (moved from app.py) ---
+CAMERA_INDEX = _env_int("CAMERA_INDEX", 0)
+ATTENTION_THRESHOLD = _env_float("ATTENTION_THRESHOLD", 0.7)
+# Quanto tempo de olhar sustentado dispara a interação. Maior = olhar mais
+# deliberado (a pessoa realmente parou diante da obra), menos disparo por relance.
+# O rastreador tolera piscadas/jitter, então esse tempo é de atenção "real".
+# Calibre no local: ATTENTION_DURATION_SECONDS=3 python -m src.app
+ATTENTION_DURATION_SECONDS = _env_float("ATTENTION_DURATION_SECONDS", 2.5)
+
+# --- Debug windows ---
+SHOW_CAMERA_WINDOW = _env_bool("SHOW_CAMERA_WINDOW", True)
+SHOW_EMOTION_SNAPSHOT_WINDOW = _env_bool("SHOW_EMOTION_SNAPSHOT_WINDOW", True)
+
+# --- External services ---
+MUDRA_API_URL = os.environ.get("MUDRA_API_URL", "http://localhost:8001")
+SLM_GATEWAY_URL = os.environ.get("SLM_GATEWAY_URL", "http://localhost:8080")
+
+# --- Mudra (NÃO é gatilho: é tempero da fala do gaze) ---
+# Só afeta o leitor ao vivo na câmera. FPS de amostragem do painel e limiar de
+# probabilidade para colorir a leitura (verde confiante / laranja fraco).
+MUDRA_SAMPLE_FPS = _env_float("MUDRA_SAMPLE_FPS", 2.0)
+MUDRA_MIN_PROB = _env_float("MUDRA_MIN_PROB", 0.6)
+
+# --- Interaction gating (o gaze é o único gatilho) ---
+INTERACTION_COOLDOWN = _env_float("INTERACTION_COOLDOWN", 15.0)
+
+# --- Audio output / voice conversation ---
+AUDIO_ENABLED = _env_bool("AUDIO_ENABLED", True)
+AUDIO_DEVICE = os.environ.get("AUDIO_DEVICE") or None
+MIC_DEVICE = os.environ.get("MIC_DEVICE") or None
+MIC_SAMPLE_RATE = _env_int("MIC_SAMPLE_RATE", 16000)
+LISTEN_WINDOW_SECONDS = _env_float("LISTEN_WINDOW_SECONDS", 6.0)
+UTTERANCE_MAX_SECONDS = _env_float("UTTERANCE_MAX_SECONDS", 10.0)
+UTTERANCE_SILENCE_SECONDS = _env_float("UTTERANCE_SILENCE_SECONDS", 1.2)
+VAD_ENERGY_THRESHOLD = _env_float("VAD_ENERGY_THRESHOLD", 0.01)
+
+# --- Expressão aparente (leitura contínua) ---
+# A emoção é amostrada o TEMPO TODO numa thread própria (não só no gatilho), para
+# o moktak seguir a expressão que muda e o painel ficar ao vivo. FPS baixo basta
+# (é tempero, não gatilho) e poupa CPU. A janela de suavização estabiliza o
+# rótulo para o andamento não pular a cada frame.
+EMOTION_SAMPLE_FPS = _env_float("EMOTION_SAMPLE_FPS", 5.0)
+EMOTION_SMOOTH_SECONDS = _env_float("EMOTION_SMOOTH_SECONDS", 1.2)
+
+# --- Moktak (목탁) ---
+# A batida de madeira que dá pulso à sessão: cobre as esperas e segue ABAFADA
+# sob a fala do Buda. Desligue (MOKTAK_ENABLED=0) para voltar ao hum "hmm..."
+# dos earcons — útil se o som da sala já for cheio ou o PortAudio reclamar.
+MOKTAK_ENABLED = _env_bool("MOKTAK_ENABLED", True)
+# Volume da batida (0..1) antes do abafamento. Calibre no local: a batida deve
+# ficar sob a voz, não competir com ela.
+MOKTAK_GAIN = _env_float("MOKTAK_GAIN", 0.40)
+# Com que frequência a batida re-consulta a expressão ao vivo durante as esperas
+# de reflexão. Só re-afina de fato quando a banda de andamento muda (histerese).
+MOKTAK_ADAPT_INTERVAL = _env_float("MOKTAK_ADAPT_INTERVAL", 0.3)
+
+# --- TTS ---
+# Voz Kokoro. am_* = masculina americana (combina com o Buda); af_* = feminina.
+# Ex.: am_michael (calma), am_onyx (grave), am_fenrir, bm_george (britânica).
+TTS_VOICE = os.environ.get("TTS_VOICE", "am_michael")
+# Velocidade da fala (1.0 = normal). Abaixo de 1 deixa a fala mais lenta e
+# contemplativa — combina com a persona e disfarça a latência dos modelos
+# maiores. O gateway ainda reduz mais 10% em expressão aparente negativa.
+TTS_SPEED = _env_float("TTS_SPEED", 0.88)

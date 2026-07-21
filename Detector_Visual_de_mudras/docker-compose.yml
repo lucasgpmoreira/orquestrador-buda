@@ -1,0 +1,14 @@
+# Convenience wrapper around the API image.
+#   docker compose up --build
+# then POST frames to http://localhost:8001/predict
+# (host port 8001 avoids clashing with the SLM inference server on 8000/8500)
+services:
+  mudra-api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+      network: host
+    image: mudra-fusion-api
+    ports:
+      - "${PORTA_MUDRA:-8001}:8000"
+    restart: unless-stopped

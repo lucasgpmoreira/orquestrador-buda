@@ -1,0 +1,45 @@
+# =============================================================================
+# Dockerfile.stt — Container do serviço de Speech-to-Text (Whisper)
+# =============================================================================
+# Base: python:3.11-slim. O faster-whisper roda sobre o CTranslate2, que é
+# autocontido em CPU — não precisa de PyTorch nem de CUDA. Isso mantém a imagem
+# pequena e o build simples (todas as dependências vêm como wheels binários).
+#
+# Inferência em CPU por padrão (compute_type=int8), suficiente para os modelos
+# menores (tiny/base/small). Para GPU seria necessária uma imagem com CUDA 12 +
+# cuDNN e os pacotes CUDA do CTranslate2 — fora do escopo desta imagem CPU.
+# =============================================================================
+FROM python:3.11-slim
+
+LABEL maintainer="Small Language Model"
+LABEL description="Serviço STT (Whisper) — transcreve áudio em texto"
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    HF_HUB_DISABLE_SYMLINKS_WARNING=1 \
+    TOKENIZERS_PARALLELISM=false \
+    # Tamanho do modelo Whisper (tiny, base, small, medium, large-v3)
+    MODELO_WHISPER=small \
+    # Dispositivo de inferência (esta imagem suporta apenas cpu)
+    DISPOSITIVO=cpu \
+    COMPUTE_TYPE=int8 \
+    PORTA=9001
+
+WORKDIR /app
+
+# curl é usado pelo HEALTHCHECK.
+RUN apt-get update && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY docker/requirements.stt.txt /app/requirements.stt.txt
+RUN pip install --no-cache-dir -r /app/requirements.stt.txt
+
+# Código-fonte (também montado como volume no compose para edição sem rebuild).
+COPY src/ /app/src/
+
+EXPOSE 9001
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=120s --retries=3 \
+    CMD curl -f http://localhost:9001/saude || exit 1
+
+CMD ["python", "src/stt/servidor_stt.py"]

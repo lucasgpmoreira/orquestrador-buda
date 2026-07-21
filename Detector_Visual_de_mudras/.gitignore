@@ -1,0 +1,27 @@
+# ---------------------------------------------------------------------------
+# Dataset — NOT versioned. The raw photos in train/ are ~6.5 GB of high-res
+# phone images. Shared on Google Drive with the NEURON (UFLA) lab e-mail;
+# access can be requested. See the "Dataset" section in README.md.
+# Source: Roboflow (README.roboflow.txt). Regenerate augmentation with
+# landmarks/augment_all.py + mirror_augment.py.
+# ---------------------------------------------------------------------------
+train/
+cnn/crops/
+
+# Regenerable caches / features
+landmarks/landmarks.npz
+landmarks/landmarks_raw.npz
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Logs, archives, build context leftovers
+*.log
+*.zip
+
+# Kept on purpose (trained models, so the repo runs out of the box):
+#   hand_landmarker.task, landmarks/mudra_v2.joblib, landmarks/mudra_mlp.joblib,
+#   cnn/mudra_cnn.pt, ensemble/fusion_weight.npy

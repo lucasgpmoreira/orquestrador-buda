@@ -1,0 +1,28 @@
+# =============================================================================
+# Dependências do container STT (Speech-to-Text / Whisper)
+# =============================================================================
+# Imagem base: python:3.11-slim (CPU).
+# O faster-whisper usa CTranslate2 (autocontido em CPU) — NÃO depende de torch
+# nem de CUDA. Ele já traz, como dependências, wheels binários de:
+#   - ctranslate2 (motor de inferência)
+#   - av / PyAV   (decodificação de áudio; o wheel embute o ffmpeg, sem compilar)
+#   - onnxruntime (detecção de voz/idioma)
+# Por isso não fixamos av/ctranslate2 aqui: deixamos o faster-whisper escolher
+# versões com wheel para a plataforma (evita o build de fonte que exigia
+# pkg-config + libs de ffmpeg).
+# =============================================================================
+
+# Motor de transcrição (Whisper otimizado via CTranslate2).
+faster-whisper==1.1.1
+
+# O faster-whisper faz "import requests", mas as versões novas do huggingface-hub
+# (1.x) não o trazem mais como dependência — então o declaramos explicitamente.
+requests>=2.31
+
+# FastAPI + servidor ASGI + validação.
+fastapi==0.115.12
+uvicorn[standard]==0.30.6
+pydantic==2.11.4
+
+# Upload de arquivos (multipart/form-data) no FastAPI.
+python-multipart==0.0.9

@@ -1,0 +1,56 @@
+# =============================================================================
+# Dockerfile.servidor — Container do Servidor de Inferência
+# =============================================================================
+# Imagem base: pytorch/pytorch com CUDA 11.8 pré-instalado.
+# Esta imagem já inclui PyTorch com suporte a GPU — NÃO reinstale o torch.
+# A inferência em GPU reduz significativamente a latência por token.
+#
+# Requisitos de driver (host): CUDA 11.8 exige driver NVIDIA >= 520.
+# CUDA 11.8 é a versão MÍNIMA com suporte a GPUs Ada Lovelace (RTX 40xx, sm_89);
+# não troque por uma imagem CUDA mais antiga ou essas GPUs deixam de funcionar.
+# =============================================================================
+FROM pytorch/pytorch:2.1.2-cuda11.8-cudnn8-runtime
+
+# --- Metadados da imagem ---
+LABEL maintainer="Small Language Model"
+LABEL description="Container do servidor de inferência FastAPI para modelos treinados"
+
+# --- Variáveis de ambiente ---
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    HF_HUB_DISABLE_SYMLINKS_WARNING=1 \
+    TOKENIZERS_PARALLELISM=false \
+    # Nome do modelo a ser servido (sobrescrito pelo docker-compose ou variável de ambiente)
+    NOME_MODELO=meu_modelo \
+    # Caminho para o diretório de modelos treinados (montado como volume)
+    DIRETORIO_MODELOS=/modelos \
+    # Caminho para o arquivo de configuração (montado como volume)
+    CAMINHO_CONFIG=/app/config/config_treino.yml \
+    # Porta em que o servidor escuta
+    PORTA=8000
+
+# --- Diretório de trabalho ---
+WORKDIR /app
+
+# --- Instala dependências do sistema ---
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# --- Instala as dependências Python ---
+# PyTorch já vem na imagem base com suporte a CUDA
+COPY docker/requirements.servidor.txt /app/requirements.servidor.txt
+RUN pip install --no-cache-dir -r /app/requirements.servidor.txt
+
+# --- Copia o código-fonte ---
+COPY src/ /app/src/
+
+# --- Expõe a porta da API ---
+EXPOSE 8000
+
+# --- Health check para o Docker Compose ---
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD curl -f http://localhost:8000/saude || exit 1
+
+# --- Ponto de entrada: inicia o servidor FastAPI com uvicorn ---
+CMD ["python", "src/servidor.py"]

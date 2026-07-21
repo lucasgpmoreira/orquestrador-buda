@@ -1,0 +1,249 @@
+# =============================================================================
+# docker-compose.yml — Orquestrador dos Containers
+# =============================================================================
+# Define dois serviços:
+#   - treinamento: para realizar o fine-tuning do modelo
+#   - servidor: para servir o modelo treinado via API REST
+#
+# Uso rápido:
+#   Treinar:  docker compose run --rm -e NOME_MODELO=meu_dominio -v "$(pwd)/dados/meus_dados.jsonl:/dados/meus_dados.jsonl:ro" treinamento python src/treinar.py --dados /dados/meus_dados.jsonl --nome meu_dominio --config /app/config/config_treino.yml
+#   Servir:   NOME_MODELO=meu_dominio docker compose up servidor
+# =============================================================================
+
+services:
+
+  # ---------------------------------------------------------------------------
+  # Container de Treinamento
+  # ---------------------------------------------------------------------------
+  # Executa o fine-tuning e salva o modelo em ./modelos/
+  # Use "docker compose run --rm treinamento ..." para executar
+  # ---------------------------------------------------------------------------
+  treinamento:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.treino
+    image: slm-treinamento:latest
+
+    volumes:
+      # Dados de entrada (somente leitura dentro do container)
+      - ./dados:/dados:ro
+      # Modelos treinados (leitura e escrita)
+      - ./modelos:/modelos
+      # Configurações de treinamento (somente leitura)
+      - ./config:/app/config:ro
+      # Código-fonte (somente leitura): permite editar src/ no host e refletir
+      # no container sem precisar reconstruir a imagem.
+      - ./src:/app/src:ro
+      # Cache do HuggingFace (persistido entre execuções para não re-baixar o modelo base)
+      - huggingface_cache:/root/.cache/huggingface
+
+    environment:
+      # Nome do modelo de saída (passado via -e NOME_MODELO=<nome> no docker compose run)
+      - NOME_MODELO=${NOME_MODELO:-meu_modelo}
+      # Arquivo de dados de entrada (passado via -e ARQUIVO_DADOS=<caminho>)
+      - ARQUIVO_DADOS=${ARQUIVO_DADOS:-/dados/exemplo_budismo.jsonl}
+
+    # Passagem da GPU (requer Docker Desktop com WSL2 + NVIDIA Container Toolkit)
+    # Se não houver GPU disponível, este bloco é simplesmente ignorado pelo Docker
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  # ---------------------------------------------------------------------------
+  # Container do Servidor de Inferência
+  # ---------------------------------------------------------------------------
+  # Serve o modelo treinado via API REST na porta 8000
+  # Use "docker compose up servidor" para iniciar
+  # ---------------------------------------------------------------------------
+  servidor:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.servidor
+    image: slm-servidor:latest
+
+    ports:
+      # Porta do host : Porta do container
+      - "${PORTA:-8000}:8000"
+
+    volumes:
+      # Modelos treinados (somente leitura para o servidor)
+      - ./modelos:/modelos:ro
+      # Configurações (somente leitura)
+      - ./config:/app/config:ro
+      # Código-fonte (somente leitura): edições em src/ refletem sem rebuild.
+      - ./src:/app/src:ro
+      # Dados (somente leitura): usados pela recuperação semântica (RAG) do /perguntar.
+      - ./dados:/dados:ro
+      # Cache do HuggingFace: persiste o modelo de embeddings do RAG entre execuções.
+      - huggingface_cache:/root/.cache/huggingface
+
+    environment:
+      # Nome do modelo a ser servido
+      - NOME_MODELO=${NOME_MODELO:-meu_modelo}
+      # Diretório de modelos dentro do container
+      - DIRETORIO_MODELOS=/modelos
+      # Caminho do arquivo de configuração
+      - CAMINHO_CONFIG=/app/config/config_treino.yml
+      # Arquivo de dados para a recuperação semântica (RAG) do endpoint /perguntar.
+      # Deixe vazio para desativar o RAG.
+      - CAMINHO_DADOS=${CAMINHO_DADOS:-/dados/buddhism_en.jsonl}
+      # Score mínimo de similaridade (0 a 1) para a recuperação ser considerada confiável.
+      - LIMIAR_RAG=${LIMIAR_RAG:-0.35}
+      # Corpus extra concatenado ao principal (pares Q&A sobre os 10 mudras).
+      - CAMINHO_DADOS_EXTRA=${CAMINHO_DADOS_EXTRA:-/dados/mudras_en.jsonl}
+      # Ollama no HOST, usado para reescrever as respostas com a persona do Buda.
+      - OLLAMA_URL=${OLLAMA_URL:-http://host.docker.internal:11434}
+      - OLLAMA_MODELO=${OLLAMA_MODELO:-llama3.2:3b}
+      # Quanto tempo o modelo fica residente na VRAM sem uso (evita cold start)
+      - OLLAMA_KEEP_ALIVE=${OLLAMA_KEEP_ALIVE:-2h}
+      # Probabilidade mínima de mudra aceita pelo /interagir (abaixo disso o
+      # gatilho é rebaixado para reflexão genérica; defesa em profundidade)
+      - MUDRA_PROB_MINIMA=${MUDRA_PROB_MINIMA:-0.5}
+      # Porta interna do servidor
+      - PORTA=8000
+
+    # Em Linux, host.docker.internal precisa ser mapeado explicitamente.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+    # Passagem da GPU (requer Docker Desktop com WSL2 + NVIDIA Container Toolkit)
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+    # O servidor inicia automaticamente com "docker compose up servidor"
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # Container STT — Speech-to-Text (Whisper)
+  # ---------------------------------------------------------------------------
+  # Transcreve áudio em texto. Exposto na porta 9001.
+  # Use "docker compose up stt" para iniciar isoladamente.
+  # ---------------------------------------------------------------------------
+  stt:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.stt
+    image: slm-stt:latest
+
+    ports:
+      - "${PORTA_STT:-9001}:9001"
+
+    volumes:
+      # Código-fonte (somente leitura): edições em src/ refletem sem rebuild.
+      - ./src:/app/src:ro
+      # Cache do HuggingFace: persiste o modelo Whisper baixado entre execuções.
+      - huggingface_cache:/root/.cache/huggingface
+
+    environment:
+      # Tamanho do modelo Whisper (tiny, base, small, medium, large-v3)
+      - MODELO_WHISPER=${MODELO_WHISPER:-small}
+      # Dispositivo de inferência (cpu ou cuda) e precisão do CTranslate2
+      - DISPOSITIVO=${DISPOSITIVO_STT:-cpu}
+      - COMPUTE_TYPE=${COMPUTE_TYPE_STT:-int8}
+      - PORTA=9001
+
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # Container TTS — Text-to-Speech (Kokoro)
+  # ---------------------------------------------------------------------------
+  # Converte texto em áudio WAV. Exposto na porta 9002.
+  # Use "docker compose up tts" para iniciar isoladamente.
+  # ---------------------------------------------------------------------------
+  tts:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.tts
+    image: slm-tts:latest
+
+    ports:
+      - "${PORTA_TTS:-9002}:9002"
+
+    volumes:
+      - ./src:/app/src:ro
+      # Cache do HuggingFace: persiste os pesos do Kokoro entre execuções.
+      - huggingface_cache:/root/.cache/huggingface
+
+    environment:
+      # Idioma do Kokoro: 'a'=inglês americano, 'p'=português, 'b'=inglês britânico...
+      - LANG_CODE=${LANG_CODE:-a}
+      # Voz padrão do Kokoro (ex.: af_heart, am_michael, pf_dora)
+      - VOZ_PADRAO=${VOZ_PADRAO:-af_heart}
+      - PORTA=9002
+      # Kokoro em CPU por padrão: o vocoder compila kernels CUDA via nvrtc, que
+      # falha em GPUs mais novas que o CUDA 11.8 da imagem base ("invalid value
+      # for --gpu-architecture"). O modelo tem 82M — CPU sintetiza em ~1-2s.
+      # Para tentar a GPU de novo (ex.: após atualizar a imagem base), defina
+      # TTS_CUDA=0 no .env (expõe a GPU 0 ao container).
+      - CUDA_VISIBLE_DEVICES=${TTS_CUDA:-}
+
+    # Passagem opcional da GPU (o uso efetivo é controlado por TTS_CUDA acima).
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # Container GATEWAY — Pipeline de Voz (orquestrador)
+  # ---------------------------------------------------------------------------
+  # Ponto de entrada do pipeline de voz: áudio -> STT -> LLM/RAG -> TTS -> áudio.
+  # Exposto na porta 8080. "docker compose up gateway" sobe também stt, tts e
+  # servidor por causa do depends_on.
+  # ---------------------------------------------------------------------------
+  gateway:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.gateway
+    image: slm-gateway:latest
+
+    ports:
+      - "${PORTA_GATEWAY:-8080}:8080"
+
+    volumes:
+      - ./src:/app/src:ro
+
+    environment:
+      # URLs internas dos serviços (resolvidas pela rede do docker-compose)
+      - STT_URL=http://stt:9001
+      - SERVIDOR_URL=http://servidor:8000
+      - TTS_URL=http://tts:9002
+      # Caminho de texto padrão: 'rag' (factual) ou 'gerar' (criativo)
+      - MODO_PADRAO=${MODO_PADRAO:-rag}
+      - TOP_K=${TOP_K:-3}
+      # Voz do TTS (vazio = usa a voz padrão do serviço tts)
+      - VOZ=${VOZ:-}
+      - PORTA=8080
+
+    # Só inicia depois que os três serviços estiverem saudáveis.
+    depends_on:
+      stt:
+        condition: service_healthy
+      tts:
+        condition: service_healthy
+      servidor:
+        condition: service_healthy
+
+    restart: unless-stopped
+
+# =============================================================================
+# Volumes nomeados
+# =============================================================================
+volumes:
+  # Cache do HuggingFace: armazena o modelo base baixado (~480MB para GPT-2-PT)
+  # Persistido entre execuções para evitar re-download
+  huggingface_cache:
+    driver: local

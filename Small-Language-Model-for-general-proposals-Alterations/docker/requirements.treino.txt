@@ -1,0 +1,43 @@
+# =============================================================================
+# Dependências para o container de TREINAMENTO
+# =============================================================================
+# ATENÇÃO: O PyTorch NÃO está listado aqui porque a imagem base
+# (pytorch/pytorch:2.1.2-cuda11.8-cudnn8-runtime) já o inclui com suporte CUDA.
+# Adicionar torch novamente aqui causaria conflito de versões.
+# =============================================================================
+
+# Pina o torch na versão da imagem base para evitar upgrade desnecessário de CUDA
+torch==2.1.2
+
+# Transformers: carregamento e manipulação de modelos (GPT-2, etc.)
+transformers==4.51.3
+
+# PEFT: implementação do LoRA e outros métodos de fine-tuning eficiente
+peft==0.14.0
+
+# TRL: utilitários de treinamento com reforço para LLMs (SFTTrainer)
+trl==0.15.2
+
+# Accelerate: abstração para treinamento multi-dispositivo (CPU/GPU)
+accelerate==0.34.2
+
+# Datasets: carregamento e manipulação de conjuntos de dados (HuggingFace)
+datasets==3.6.0
+
+# Tokenizadores rápidos em Rust
+tokenizers==0.21.1
+
+# SentencePiece: necessário para alguns tokenizadores
+sentencepiece==0.2.0
+
+# HuggingFace Hub: download de modelos e tokenizadores
+huggingface-hub==0.32.4
+
+# SafeTensors: formato seguro e eficiente para salvar modelos
+safetensors==0.4.5
+
+# PyYAML: leitura do arquivo de configuração
+pyyaml>=6.0
+
+# NumPy: operações numéricas básicas
+numpy>=1.24,<2.0

@@ -1,0 +1,11 @@
+# Dependências mínimas do ORQUESTRADOR (PC local com webcam/mic/som).
+# O requirements.txt da raiz é um freeze completo de outro ambiente — use este.
+#   python -m venv .venv && source .venv/bin/activate
+#   pip install -r requirements.robot.txt
+mediapipe==0.10.35
+opencv-contrib-python>=4.9
+numpy>=1.26,<2.0
+requests>=2.31
+sounddevice>=0.4.6
+# Moktak: leitura do WAV (scipy.io) e reamostragem da fala p/ a mixagem.
+scipy>=1.11

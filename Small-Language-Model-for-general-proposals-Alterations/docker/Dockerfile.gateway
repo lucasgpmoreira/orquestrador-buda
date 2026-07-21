@@ -1,0 +1,38 @@
+# =============================================================================
+# Dockerfile.gateway — Container do Gateway de Voz (orquestrador)
+# =============================================================================
+# Não carrega modelos: apenas encadeia chamadas HTTP aos serviços STT, LLM e
+# TTS. Por isso usa uma imagem Python enxuta, sem CUDA.
+# =============================================================================
+FROM python:3.11-slim
+
+LABEL maintainer="Small Language Model"
+LABEL description="Gateway de voz — orquestra STT -> LLM/RAG -> TTS"
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    # URLs dos serviços dependentes (nomes dos serviços no docker-compose)
+    STT_URL=http://stt:9001 \
+    SERVIDOR_URL=http://servidor:8000 \
+    TTS_URL=http://tts:9002 \
+    # Caminho de texto padrão: 'rag' (factual) ou 'gerar' (criativo)
+    MODO_PADRAO=rag \
+    TOP_K=3 \
+    PORTA=8080
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY docker/requirements.gateway.txt /app/requirements.gateway.txt
+RUN pip install --no-cache-dir -r /app/requirements.gateway.txt
+
+COPY src/ /app/src/
+
+EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 \
+    CMD curl -f http://localhost:8080/saude || exit 1
+
+CMD ["python", "src/gateway/servidor_voz.py"]

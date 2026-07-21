@@ -1,0 +1,25 @@
+# =============================================================================
+# Dependências do container TTS (Text-to-Speech / Kokoro)
+# =============================================================================
+# Imagem base: pytorch/pytorch:2.1.2-cuda11.8-cudnn8-runtime
+# O Kokoro depende do torch (já presente na imagem base) e do espeak-ng +
+# libsndfile (instalados via apt no Dockerfile.tts).
+# =============================================================================
+
+# Modelo de síntese de voz Kokoro (82M) e seu pipeline (KPipeline).
+kokoro==0.9.4
+
+# Transformers FIXO em 4.x: o Kokoro usa um modelo (CustomAlbert) do transformers,
+# e as versões 5.x exigem torch >= 2.4 (a imagem base traz torch 2.1.2). A 4.51.3
+# é a mesma usada pelo servidor e funciona com o torch da base.
+transformers==4.51.3
+
+# Leitura/escrita de WAV (requer libsndfile1 no sistema).
+soundfile==0.12.1
+
+# FastAPI + servidor ASGI + validação.
+fastapi==0.115.12
+uvicorn[standard]==0.30.6
+pydantic==2.11.4
+
+numpy>=1.24,<2.0

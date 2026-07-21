@@ -1,0 +1,66 @@
+# =============================================================================
+# .gitignore — Arquivos e pastas ignorados pelo Git
+# =============================================================================
+
+# --- Modelos treinados (podem ser muito grandes para o Git) ---
+modelos/*/
+!modelos/.gitkeep
+
+# --- Cache do Python ---
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+
+# --- Ambientes virtuais Python ---
+venv/
+.venv/
+env/
+.env/
+
+# --- Arquivos de ambiente com segredos ---
+.env
+# Mantém o exemplo
+!.env.exemplo
+
+# --- Cache do HuggingFace (baixado automaticamente) ---
+.cache/
+*.cache
+
+# --- Logs de treinamento ---
+runs/
+logs/
+*.log
+wandb/
+mlflow/
+
+# --- Checkpoints intermediários (gerados durante treinamento) ---
+checkpoint-*/
+
+# --- Arquivos do sistema operacional ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- IDEs ---
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# --- Claude Code (configurações locais do assistente) ---
+.claude/
+
+# --- Jupyter Notebooks (checkpoints) ---
+.ipynb_checkpoints/
+
+# --- Distribuição Python ---
+dist/
+build/
+*.egg-info/
+
+# --- Áudios do pipeline de voz (gerados em testes) ---
+# Mantém a pasta e a documentação, ignora os áudios gerados/baixados.
+audios/*
+!audios/README.md

@@ -1,0 +1,13 @@
+# Keep the build context (and image) small: exclude data, caches, logs.
+train/
+cnn/crops/
+**/__pycache__/
+*.log
+*.zip
+docs/
+landmarks/landmarks.npz
+landmarks/landmarks_raw.npz
+landmarks/mudra_mlp.joblib
+.claude/
+.git/
+README.roboflow.txt

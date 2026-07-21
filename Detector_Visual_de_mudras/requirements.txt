@@ -1,0 +1,12 @@
+# Mudra detection — shared dependencies for both approaches.
+# (CUDA torch build shown; install the wheel matching your machine from pytorch.org)
+numpy
+opencv-python
+mediapipe
+scikit-learn
+joblib
+# CNN approach
+torch
+torchvision
+timm
+pillow

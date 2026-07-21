@@ -1,0 +1,17 @@
+# =============================================================================
+# Dependências do container GATEWAY (orquestrador de voz)
+# =============================================================================
+# O gateway não carrega nenhum modelo: apenas encadeia chamadas HTTP aos
+# serviços STT, LLM (servidor) e TTS. Imagem base leve (python:3.11-slim).
+# =============================================================================
+
+# Cliente HTTP assíncrono para falar com os microsserviços.
+httpx==0.27.2
+
+# FastAPI + servidor ASGI + validação.
+fastapi==0.115.12
+uvicorn[standard]==0.30.6
+pydantic==2.11.4
+
+# Upload de arquivos (multipart/form-data) no FastAPI.
+python-multipart==0.0.9

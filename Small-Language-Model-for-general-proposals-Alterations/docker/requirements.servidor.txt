@@ -1,0 +1,45 @@
+# =============================================================================
+# Dependências para o container do SERVIDOR de inferência
+# =============================================================================
+# Imagem base: pytorch/pytorch:2.1.2-cuda11.8-cudnn8-runtime
+# PyTorch já vem na imagem base com suporte a CUDA — não reinstalar aqui.
+# =============================================================================
+
+# PyTorch já incluído na imagem base com suporte a GPU (CUDA 11.8)
+# torch==2.1.2  <- NÃO instalar, já presente na imagem base
+
+# Transformers: carregamento do modelo para inferência
+transformers==4.51.3
+
+# Sentence-Transformers: embeddings para a recuperação semântica (RAG) do /perguntar
+sentence-transformers==3.3.1
+
+# FastAPI: framework web para a API REST
+fastapi==0.115.12
+
+# Uvicorn: servidor ASGI para FastAPI
+uvicorn[standard]==0.30.6
+
+# Pydantic: validação de dados dos modelos da API
+pydantic==2.11.4
+
+# Tokenizadores rápidos em Rust
+tokenizers==0.21.1
+
+# SentencePiece: necessário para alguns tokenizadores
+sentencepiece==0.2.0
+
+# HuggingFace Hub: download e gerenciamento de modelos
+huggingface-hub==0.32.4
+
+# SafeTensors: carregamento seguro e eficiente dos pesos do modelo
+safetensors==0.4.5
+
+# PyYAML: leitura do arquivo de configuração
+pyyaml>=6.0
+
+# NumPy: operações numéricas básicas
+numpy>=1.24,<2.0
+
+# httpx: cliente HTTP assíncrono para a reescrita contextual via Ollama
+httpx>=0.27

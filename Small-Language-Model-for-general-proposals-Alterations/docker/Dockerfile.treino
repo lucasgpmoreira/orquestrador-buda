@@ -1,0 +1,49 @@
+# =============================================================================
+# Dockerfile.treino — Container de Treinamento
+# =============================================================================
+# Imagem base: pytorch/pytorch com CUDA 11.8 pré-instalado.
+# Esta imagem já inclui PyTorch com suporte a GPU — NÃO reinstale o torch.
+#
+# Para usar sem GPU (CPU apenas):
+#   Substitua a imagem base por "python:3.11-slim" e instale
+#   torch via: pip install torch==2.1.2 --index-url https://download.pytorch.org/whl/cpu
+#
+# Requisitos de driver (host): CUDA 11.8 exige driver NVIDIA >= 520.
+# CUDA 11.8 é a versão MÍNIMA com suporte a GPUs Ada Lovelace (RTX 40xx, sm_89);
+# não troque por uma imagem CUDA mais antiga ou essas GPUs deixam de funcionar.
+# =============================================================================
+FROM pytorch/pytorch:2.1.2-cuda11.8-cudnn8-runtime
+
+# --- Metadados da imagem ---
+LABEL maintainer="Small Language Model"
+LABEL description="Container para fine-tuning de pequenos LLMs em domínios específicos"
+
+# --- Variáveis de ambiente ---
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    HF_HUB_DISABLE_SYMLINKS_WARNING=1 \
+    TOKENIZERS_PARALLELISM=false \
+    # Diretório de cache do HuggingFace (será montado como volume para persistência)
+    HF_HOME=/root/.cache/huggingface
+
+# --- Diretório de trabalho ---
+WORKDIR /app
+
+# --- Instala dependências do sistema ---
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git \
+    dos2unix \
+    && rm -rf /var/lib/apt/lists/*
+
+# --- Instala as dependências Python de treinamento ---
+# Copiamos apenas o requirements antes do código para aproveitar o cache do Docker.
+# Se o requirements não mudar, esta camada não é reconstruída.
+COPY docker/requirements.treino.txt /app/requirements.treino.txt
+RUN pip install --no-cache-dir -r /app/requirements.treino.txt
+
+# --- Copia o código-fonte ---
+COPY src/ /app/src/
+
+# --- Ponto de entrada padrão ---
+# O script de treinamento recebe o arquivo de dados via argumento --dados
+CMD ["python", "src/treinar.py", "--ajuda"]

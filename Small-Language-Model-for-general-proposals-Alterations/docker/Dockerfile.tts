@@ -1,0 +1,41 @@
+# =============================================================================
+# Dockerfile.tts — Container do serviço de Text-to-Speech (Kokoro)
+# =============================================================================
+# Base: pytorch/pytorch com CUDA 11.8 + cuDNN 8 (o Kokoro usa torch).
+# Pacotes de sistema necessários:
+#   - espeak-ng    : fonemização de fallback do Kokoro
+#   - libsndfile1  : escrita de WAV pelo soundfile
+# =============================================================================
+FROM pytorch/pytorch:2.1.2-cuda11.8-cudnn8-runtime
+
+LABEL maintainer="Small Language Model"
+LABEL description="Serviço TTS (Kokoro) — converte texto em áudio"
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    HF_HUB_DISABLE_SYMLINKS_WARNING=1 \
+    # Código de idioma do Kokoro: 'a'=inglês americano, 'p'=português, ...
+    LANG_CODE=a \
+    # Voz padrão do Kokoro
+    VOZ_PADRAO=af_heart \
+    PORTA=9002
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    espeak-ng \
+    libsndfile1 \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY docker/requirements.tts.txt /app/requirements.tts.txt
+RUN pip install --no-cache-dir -r /app/requirements.tts.txt
+
+COPY src/ /app/src/
+
+EXPOSE 9002
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=120s --retries=3 \
+    CMD curl -f http://localhost:9002/saude || exit 1
+
+CMD ["python", "src/tts/servidor_tts.py"]

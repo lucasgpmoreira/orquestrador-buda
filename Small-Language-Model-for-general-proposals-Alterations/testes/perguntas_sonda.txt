@@ -1,0 +1,34 @@
+# =============================================================================
+# perguntas_sonda.txt — Perguntas reais para sondar a cobertura do RAG
+# =============================================================================
+# Uma pergunta por linha. Linhas em branco e começando com '#' são ignoradas.
+#
+# Coloque aqui as perguntas que usuários DE VERDADE fariam — inclusive as que
+# você acha que ainda não estão cobertas. Rode:  bash testes/sondar_rag.sh
+# O script mostra, para cada uma, o score e a intenção que casou, marcando as
+# lacunas (score baixo) e os casamentos de intenção errada.
+#
+# Vá adicionando perguntas conforme aparecerem (suporte, uso real, ideias).
+# =============================================================================
+
+# --- Conceitos que provavelmente JÁ estão cobertos ---
+What is Nirvana?
+What is karma?
+What is the Eightfold Path?
+How do you practice Shamatha?
+What phrases do you repeat in Metta?
+
+# --- Prováveis lacunas (intenção "como fazer" / cotidiano) ---
+How do I deal with anger in daily life?
+How can I be more compassionate to others?
+How do I start a daily meditation habit?
+Can lay people reach enlightenment?
+How should a Buddhist handle grief and loss?
+
+# --- Possíveis "armadilhas de intenção" (casam com 'o que é') ---
+How do I become enlightened?
+How do I stop suffering in my own life?
+
+# --- Fora de escopo / provável lacuna real ---
+What should a Buddhist eat?
+How do I set up a meditation space at home?
