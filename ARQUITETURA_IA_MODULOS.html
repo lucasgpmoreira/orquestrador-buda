@@ -1,0 +1,404 @@
+<meta charset="utf-8">
+<title>Módulos de IA — Robô do Buda</title>
+<style>
+  @page { size: A4; margin: 15mm 14mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #23272e; font-size: 10.6pt; line-height: 1.5; margin: 0;
+  }
+  h1, h2, h3 { color: #1c2530; line-height: 1.2; }
+  h1 { font-size: 23pt; margin: 0 0 2px; letter-spacing: -.3px; }
+  h2 {
+    font-size: 14.5pt; margin: 22px 0 8px; padding-bottom: 5px;
+    border-bottom: 2px solid #d7ad78; break-after: avoid;
+  }
+  h3 { font-size: 11.8pt; margin: 15px 0 4px; color: #8a5a1c; break-after: avoid; }
+  h3 .n { color: #c39247; font-weight: 800; margin-right: 6px; }
+  p { margin: 6px 0; }
+  .lead { color: #55606c; font-size: 11pt; }
+  code, .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-size: 9.3pt; }
+  code { background: #f3f0ea; padding: 1px 5px; border-radius: 4px; color: #7a4e12; }
+  .cover { border-left: 6px solid #b9812f; padding: 4px 0 8px 16px; margin-bottom: 6px; }
+  .meta { color: #7a828c; font-size: 9.4pt; margin-top: 6px; }
+  .avoid { break-inside: avoid; }
+  figure { margin: 10px 0 4px; break-inside: avoid; }
+  figcaption { font-size: 9pt; color: #7a828c; text-align: center; margin-top: 3px; }
+  svg { width: 100%; height: auto; display: block; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 9.5pt; }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid #e3ddd2; vertical-align: top; }
+  th { background: #f7f1e6; color: #6d4b18; font-weight: 600; border-bottom: 1.5px solid #d7ad78; }
+  tr:nth-child(even) td { background: #faf8f4; }
+  .pill { display: inline-block; padding: 1px 7px; border-radius: 20px; font-size: 8.6pt; font-weight: 600; white-space: nowrap; }
+  .p-gold { background: #f0e0c4; color: #8a5a1c; }
+  .p-blue { background: #dbe7f5; color: #2f5586; }
+  .p-green { background: #e0efe0; color: #3c6b3c; }
+  .p-gray { background: #e9ebee; color: #5b636d; }
+  ul { margin: 5px 0; padding-left: 20px; }
+  li { margin: 2px 0; }
+  .note { background: #f7f1e6; border-left: 4px solid #b9812f; padding: 7px 12px; border-radius: 0 6px 6px 0; margin: 10px 0; break-inside: avoid; }
+  .foot { margin-top: 20px; padding-top: 8px; border-top: 1px solid #e3ddd2; color: #9aa0a8; font-size: 8.6pt; }
+
+  /* Cartão de módulo */
+  .mod { border: 1px solid #e3ddd2; border-radius: 10px; padding: 2px 14px 10px; margin: 10px 0; break-inside: avoid; background: #fffdfa; }
+  .mod.pc { border-left: 5px solid #8fb0d6; }
+  .mod.gpu { border-left: 5px solid #d7ad78; }
+  .io { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 2px; }
+  .io .b { flex: 1; min-width: 150px; border-radius: 7px; padding: 6px 9px; font-size: 9.2pt; border: 1px solid #e6ded0; }
+  .io .in  { background: #eef4fb; border-color: #cfe0f2; }
+  .io .out { background: #eaf3ea; border-color: #cbe2cb; }
+  .io .k { display: block; font-size: 8.2pt; letter-spacing: .4px; text-transform: uppercase; color: #8a929c; margin-bottom: 1px; }
+  .io .mid { flex: 0 0 auto; align-self: center; color: #b9812f; font-weight: 800; }
+  .spec { font-size: 9.3pt; color: #55606c; margin: 4px 0 0; }
+  .spec b { color: #3a4048; }
+  .cascade { display: flex; align-items: stretch; gap: 6px; margin: 8px 0; flex-wrap: wrap; }
+  .step { flex: 1; min-width: 120px; border-radius: 8px; padding: 8px 10px; border: 1px solid; }
+  .s1 { background: #eaf3ea; border-color: #a9cca9; }
+  .s2 { background: #fdf3e0; border-color: #e6c47f; }
+  .s3 { background: #f6e9e6; border-color: #d8a99e; }
+  .step b { display: block; font-size: 10pt; }
+  .step small { color: #55606c; }
+  .arrow { align-self: center; color: #b9812f; font-weight: 700; font-size: 13pt; }
+</style>
+
+<div class="cover">
+  <h1>Módulos de IA — Robô do Buda</h1>
+  <div class="lead">Anatomia dos modelos de percepção, linguagem e voz que dão vida à
+  estátua interativa: o que cada um é, o que consome e devolve, e como se encadeiam
+  numa única interação.</div>
+  <div class="meta">Documento técnico · complementa <b>ARQUITETURA_BUDA</b> (visão de sistema)
+  · 2026-07-20 · deploy dividido (PC local + servidor GPU)</div>
+</div>
+
+<h2>1 · O cérebro em seis modelos</h2>
+<p>A inteligência do robô não é um modelo só: é uma <b>cadeia de seis modelos</b>
+especializados, cada um numa etapa (ver ⟶ olhar, ler expressão, ler gesto, ouvir,
+refletir, falar), mais um <b>gerador de ritmo</b> guiado por afeto que não é IA, mas
+consome as saídas dos modelos de percepção. Três rodam no <span class="pill p-blue">PC
+local</span> (percepção visual, junto da webcam); três rodam no
+<span class="pill p-gold">servidor GPU</span> (voz e linguagem), atrás do gateway.</p>
+
+<table>
+  <tr><th>Módulo</th><th>Modelo / técnica</th><th>Entrada → saída</th><th>Papel</th><th>Onde</th></tr>
+  <tr><td><b>Atenção / olhar</b></td><td>MediaPipe FaceLandmarker + heurística de pose</td><td>frame → score + estado + duração</td><td><b>Gatilho único</b></td><td><span class="pill p-blue">PC</span></td></tr>
+  <tr><td><b>Expressão aparente</b></td><td>MediaPipe blendshapes + heurística</td><td>frame → rótulo + confiança</td><td>Tempero</td><td><span class="pill p-blue">PC</span></td></tr>
+  <tr><td><b>Mudra (gesto)</b></td><td>Ensemble: HandLandmarker + MLP geométrico + CNN</td><td>frame → mudra + probabilidade</td><td>Tempero</td><td><span class="pill p-gold">Servidor</span></td></tr>
+  <tr><td><b>STT (ouvir)</b></td><td>Whisper <code>medium</code> (faster-whisper)</td><td>áudio → texto</td><td>Turno de voz</td><td><span class="pill p-gold">Servidor</span></td></tr>
+  <tr><td><b>Linguagem (refletir)</b></td><td>RAG (MiniLM) + reescrita Ollama <code>qwen2.5:7b</code></td><td>texto + contexto → resposta</td><td>Resposta factual na persona</td><td><span class="pill p-gold">Servidor</span></td></tr>
+  <tr><td><b>TTS (falar)</b></td><td>Kokoro (KPipeline)</td><td>texto → WAV 24 kHz</td><td>Voz do Buda</td><td><span class="pill p-gold">Servidor</span></td></tr>
+  <tr><td><b>Moktak (ritmo)</b></td><td>DSP paramétrico guiado por afeto (não-ML)</td><td>afeto → batida (BPM/ganho)</td><td>Pulso da sessão</td><td><span class="pill p-blue">PC</span></td></tr>
+</table>
+
+<h2>2 · Como os módulos se conectam</h2>
+<p>O <b>olhar</b> é a única porta de entrada: nada mais dispara uma interação. Assim que
+ele abre, os outros modelos de percepção viram <b>tempero de contexto</b> — a expressão e o
+mudra não decidem <em>se</em> o Buda fala, apenas <em>como</em>. Esse contexto viaja num único
+payload até o gateway, que orquestra a tríade de voz (ouvir → refletir → falar).</p>
+
+<figure class="avoid">
+<svg viewBox="0 0 1040 500" role="img" aria-label="Fluxo de dados entre os módulos de IA">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/>
+    </marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b9812f"/>
+    </marker>
+  </defs>
+  <style>
+    .zt{font:700 12px sans-serif;fill:#5a4a33;letter-spacing:.4px}
+    .bt{font:700 11.5px sans-serif;fill:#1c2530}
+    .bs{font:9px sans-serif;fill:#5b636d}
+    .mo{font:600 9.2px "Consolas",monospace;fill:#7a4e12}
+    .eg{font:italic 9px sans-serif;fill:#8a5a1c}
+    .edge{stroke:#6b7280;stroke-width:1.4;fill:none}
+    .net{stroke:#b9812f;stroke-width:2;fill:none}
+    .box{fill:#fff;stroke:#9db8d6}
+    .gbox{fill:#fff;stroke:#c9a06a}
+  </style>
+
+  <!-- PC ZONE -->
+  <rect x="14" y="34" width="330" height="452" rx="14" fill="#eef4fb" stroke="#8fb0d6" stroke-width="1.5"/>
+  <text class="zt" x="179" y="56" text-anchor="middle">PC LOCAL — percepção visual + som</text>
+
+  <rect x="30" y="72" width="130" height="34" rx="7" fill="#fff" stroke="#9db8d6"/>
+  <text class="bs" x="95" y="93" text-anchor="middle">Webcam (frames)</text>
+  <rect x="176" y="72" width="150" height="34" rx="7" fill="#fff" stroke="#9db8d6"/>
+  <text class="bs" x="251" y="93" text-anchor="middle">Microfone / alto-falantes</text>
+
+  <!-- attention -->
+  <rect class="box" x="30" y="120" width="296" height="46" rx="8"/>
+  <text class="bt" x="45" y="139">① Atenção / olhar</text>
+  <text class="bs" x="45" y="156">FaceLandmarker → score → gaze ≥ 2.5 s</text>
+  <text class="mo" x="316" y="139" text-anchor="end">GATILHO</text>
+
+  <!-- emotion -->
+  <rect class="box" x="30" y="176" width="142" height="46" rx="8"/>
+  <text class="bt" x="42" y="195">② Expressão</text>
+  <text class="bs" x="42" y="212">blendshapes</text>
+
+  <!-- moktak -->
+  <rect class="box" x="184" y="176" width="142" height="46" rx="8" fill="#fbfdff"/>
+  <text class="bt" x="196" y="195">⑦ Moktak</text>
+  <text class="bs" x="196" y="212">ritmo por afeto</text>
+
+  <!-- conductor -->
+  <rect x="30" y="238" width="296" height="66" rx="9" fill="#f8fbff" stroke="#7ea3d0" stroke-width="1.6"/>
+  <text class="bt" x="179" y="260" text-anchor="middle">CONDUCTOR — máquina de estados</text>
+  <text class="bs" x="179" y="278" text-anchor="middle">NOTICED → SPEAK → LISTEN → CLOSE</text>
+  <text class="bs" x="179" y="293" text-anchor="middle">monta o payload de contexto</text>
+
+  <!-- clients -->
+  <rect class="box" x="30" y="316" width="296" height="40" rx="8"/>
+  <text class="bt" x="179" y="340" text-anchor="middle">Clients HTTP · mudra_client · slm_client</text>
+
+  <!-- context payload -->
+  <rect x="30" y="368" width="296" height="104" rx="8" fill="#fbf6ee" stroke="#d7ad78" stroke-dasharray="4 3"/>
+  <text class="mo" x="179" y="386" text-anchor="middle">contexto { trigger, emotion,</text>
+  <text class="mo" x="179" y="400" text-anchor="middle">mudra, gaze_duration, historico,</text>
+  <text class="mo" x="179" y="414" text-anchor="middle">tts{voz,velocidade} }</text>
+  <text class="bs" x="179" y="434" text-anchor="middle">olhar = gatilho · expressão + mudra = tempero</text>
+  <text class="bs" x="179" y="451" text-anchor="middle">emoção/mudra também afinam o moktak</text>
+
+  <!-- SERVER ZONE -->
+  <rect x="560" y="34" width="466" height="452" rx="14" fill="#fbf3e8" stroke="#d7ad78" stroke-width="1.5"/>
+  <text class="zt" x="793" y="56" text-anchor="middle">SERVIDOR GPU — voz + linguagem + mudra</text>
+
+  <!-- gateway -->
+  <rect x="590" y="72" width="220" height="48" rx="9" class="gbox" stroke-width="1.5"/>
+  <text class="bt" x="700" y="92" text-anchor="middle">Gateway :8080</text>
+  <text class="bs" x="700" y="109" text-anchor="middle">/interagir · /conversar</text>
+
+  <!-- mudra api -->
+  <rect x="828" y="72" width="170" height="48" rx="9" class="gbox"/>
+  <text class="bt" x="913" y="92" text-anchor="middle">③ Mudra-API :8001</text>
+  <text class="bs" x="913" y="109" text-anchor="middle">ensemble de gesto</text>
+
+  <!-- stt -->
+  <rect x="590" y="150" width="220" height="46" rx="9" class="gbox"/>
+  <text class="bt" x="700" y="170" text-anchor="middle">④ STT :9001</text>
+  <text class="bs" x="700" y="187" text-anchor="middle">Whisper medium → texto</text>
+
+  <!-- servidor SLM -->
+  <rect x="590" y="212" width="220" height="60" rx="9" class="gbox" stroke-width="1.6"/>
+  <text class="bt" x="700" y="233" text-anchor="middle">⑤ Servidor SLM :8500</text>
+  <text class="bs" x="700" y="250" text-anchor="middle">RAG (MiniLM) + persona</text>
+  <text class="bs" x="700" y="265" text-anchor="middle">cascata de fallbacks</text>
+
+  <!-- tts -->
+  <rect x="590" y="288" width="220" height="46" rx="9" class="gbox"/>
+  <text class="bt" x="700" y="308" text-anchor="middle">⑥ TTS :9002</text>
+  <text class="bs" x="700" y="325" text-anchor="middle">Kokoro → WAV 24 kHz</text>
+
+  <!-- ollama -->
+  <rect x="828" y="212" width="170" height="60" rx="9" fill="#fdf6ea" stroke="#c9a06a" stroke-dasharray="5 3"/>
+  <text class="bt" x="913" y="233" text-anchor="middle">Ollama :11434</text>
+  <text class="bs" x="913" y="250" text-anchor="middle">qwen2.5:7b (GPU)</text>
+  <text class="bs" x="913" y="265" text-anchor="middle">reescrita na persona</text>
+
+  <!-- corpus -->
+  <rect x="828" y="288" width="170" height="46" rx="9" fill="#fdf6ea" stroke="#c9a06a"/>
+  <text class="bt" x="913" y="308" text-anchor="middle">Corpus curado</text>
+  <text class="bs" x="913" y="325" text-anchor="middle">Q&amp;A .jsonl (EN)</text>
+
+  <!-- internal edges gateway rail -->
+  <path class="edge" d="M600,120 L576,120 L576,311 L588,311"/>
+  <path class="edge" d="M576,173 L588,173" marker-end="url(#a)"/>
+  <path class="edge" d="M576,242 L588,242" marker-end="url(#a)"/>
+  <path class="edge" d="M576,311 L588,311" marker-end="url(#a)"/>
+  <!-- servidor -> ollama / corpus -->
+  <path class="edge" d="M810,232 L828,238" marker-end="url(#a)"/>
+  <path class="edge" d="M810,256 L828,305" marker-end="url(#a)"/>
+
+  <!-- network arrows PC <-> server -->
+  <path class="net" d="M326,392 C 440,300 470,120 588,100" marker-end="url(#ag)"/>
+  <text class="eg" x="452" y="214" text-anchor="middle">HTTP :8080 — contexto</text>
+  <text class="eg" x="452" y="228" text-anchor="middle">áudio da fala + WAV de volta</text>
+
+  <path class="net" d="M326,336 C 470,410 640,220 826,110" marker-end="url(#ag)"/>
+  <text class="eg" x="470" y="388" text-anchor="middle">HTTP :8001 — frame do gesto</text>
+</svg>
+<figcaption>Figura 1 — Fluxo de dados. Os três modelos de visão alimentam o Conductor; o olhar
+dispara, expressão e mudra temperam. O gateway encadeia STT → SLM → TTS internamente; o PC só
+conhece o gateway (:8080) e a Mudra-API (:8001).</figcaption>
+</figure>
+
+<h2>3 · Módulos de percepção visual <span class="pill p-blue">PC local</span></h2>
+
+<div class="mod pc">
+<h3><span class="n">①</span>Atenção / olhar — o gatilho</h3>
+<p>Estima se o maior rosto visível está <b>olhando para perto da câmera</b> e por quanto tempo.
+É o único módulo com poder de <b>disparar</b> uma interação.</p>
+<div class="io">
+  <div class="b in"><span class="k">Entrada</span>Frame BGR da webcam (OpenCV)</div>
+  <div class="mid">→</div>
+  <div class="b out"><span class="k">Saída</span>Score 0–1 · <code>AttentionState</code> · duração do olhar (s)</div>
+</div>
+<p class="spec"><b>Modelo:</b> MediaPipe <code>FaceLandmarker</code> (<code>face_landmarker.task</code>),
+modo VIDEO, até 4 rostos, com matriz de transformação facial ligada.
+<b>Como decide:</b> compõe um score a partir de <b>pose da cabeça</b> (pitch/yaw/roll extraídos
+da matriz), <b>íris dentro do olho</b> (direção do olhar), posição do nariz e simetria dos olhos.
+O <code>AttentionState.classify</code> vira <code>NO_FACE / DISTRACTED / ATTENDING</code>; o
+<code>GazeDurationTracker</code> acumula o tempo em ATTENDING com uma <b>tolerância</b>
+(<code>grace = 0.4 s</code>) que congela o contador em piscadas e jitter — só zera se o desvio
+real passar de 0.4 s. Olhar sustentado por <code>ATTENTION_DURATION_SECONDS = 2.5 s</code>
+dispara o Conductor.</p>
+</div>
+
+<div class="mod pc">
+<h3><span class="n">②</span>Expressão aparente — tempero afetivo</h3>
+<p>Lê a <b>expressão aparente</b> do rosto (não emoção real) para colorir a resposta e o ritmo.
+Roda <b>sob demanda</b>, só depois que o olhar dispara — nunca a cada frame.</p>
+<div class="io">
+  <div class="b in"><span class="k">Entrada</span>Frame BGR (no instante do gatilho e do turno de voz)</div>
+  <div class="mid">→</div>
+  <div class="b out"><span class="k">Saída</span><code>EmotionState</code>: rótulo + confiança + blendshapes</div>
+</div>
+<p class="spec"><b>Modelo:</b> mesmo <code>FaceLandmarker</code>, agora com
+<code>output_face_blendshapes=True</code>. <b>Como decide:</b> heurística ponderada sobre
+blendshapes — sorriso (<code>mouthSmile</code>), sobrancelha (<code>browOuterUp</code>,
+<code>browDown</code>), franzir (<code>mouthFrown</code>), aperto de olhos, mandíbula — agregada
+em <code>positive_expression</code> / <code>negative_expression</code> / <code>neutral</code>, com
+limiares (positivo 0.22, negativo 0.16) e um piso de ativação para rejeitar blendshapes
+isolados. <b>Restrição ética:</b> a saída é rótulo de <em>expressão aparente</em>; o sistema não
+infere estado mental nem identifica pessoas.</p>
+</div>
+
+<h2>4 · Módulos de linguagem, voz e gesto <span class="pill p-gold">servidor GPU</span></h2>
+
+<div class="mod gpu">
+<h3><span class="n">③</span>Mudra — ensemble de late-fusion</h3>
+<p>Classifica o <b>gesto ritual das mãos</b> do visitante. É o módulo de IA mais elaborado: dois
+classificadores independentes votam sobre a <b>mesma</b> detecção de mão.</p>
+<div class="io">
+  <div class="b in"><span class="k">Entrada</span>Frame (JPEG base64) via <code>/predict/base64</code></div>
+  <div class="mid">→</div>
+  <div class="b out"><span class="k">Saída</span>label + probability + top-k + 21 pontos por mão</div>
+</div>
+<p class="spec"><b>Pipeline:</b> o MediaPipe <code>HandLandmarker</code> (<code>hand_landmarker.task</code>,
+até 2 mãos) detecta a mão <b>uma vez</b>; daí saem dois ramos que são <b>fundidos</b>:</p>
+<ul>
+  <li><b>Ramo geométrico</b> — de <code>features_v2.py</code>: ângulos de articulação (curvatura
+  dos dedos), razões de distância e sinais <em>entre</em> as mãos (invariantes a posição, escala e
+  rotação no plano). Alimenta um classificador clássico (scikit-learn, <code>mudra_v2.joblib</code>)
+  que devolve <code>predict_proba</code>.</li>
+  <li><b>Ramo CNN</b> — recorte da mão (mesmo crop do treino) → backbone <b>timm</b>
+  (<code>mobilenetv3_large_100</code> por padrão) → softmax.</li>
+  <li><b>Fusão:</b> <code>p = w·p_geom + (1−w)·p_cnn</code>, com <code>w</code> escolhido por
+  validação cruzada e salvo em <code>fusion_weight.npy</code>. O geométrico é robusto a ruído; a
+  CNN capta textura/pose que a geometria perde.</li>
+</ul>
+<p class="spec">As <b>classes</b> são fixadas pelo modelo treinado (ex.: <code>Abhaya</code>,
+<code>Dhyana</code>, <code>Namaskar</code>, <code>Vitarka</code>, <code>Vajra</code>,
+<code>Karana</code>, <code>Uttarabodhi</code>…); a lista viva vem de <code>GET /health</code>.
+O mudra é <b>tempero</b> e <b>pegajoso por sessão</b>: o gesto que abre a interação fica guardado
+para o caso de a mão baixar antes da pergunta.</p>
+</div>
+
+<div class="mod gpu">
+<h3><span class="n">④</span>STT — ouvir o visitante</h3>
+<p>Transcreve a fala do turno de voz. Ajustado para o <b>vocabulário budista</b> e para áudio curto.</p>
+<div class="io">
+  <div class="b in"><span class="k">Entrada</span>Áudio WAV do microfone (<code>/transcrever</code>)</div>
+  <div class="mid">→</div>
+  <div class="b out"><span class="k">Saída</span>Texto + idioma detectado</div>
+</div>
+<p class="spec"><b>Modelo:</b> Whisper <code>medium</code> via <b>faster-whisper</b> (CTranslate2),
+<code>compute_type="int8"</code> em CPU. <b>Ajustes de domínio:</b> <code>initial_prompt</code> com
+vocabulário budista e nomes de mudra (enviesa a decodificação, corrige "nirvana"),
+<code>vad_filter=True</code> (corta silêncio/ruído) e <code>condition_on_previous_text=False</code>
+(evita alucinação em áudio curto), <code>beam_size=5</code>. Só <code>medium</code> não bastava —
+sem esses ajustes, alucinava termos do domínio.</p>
+</div>
+
+<div class="mod gpu">
+<h3><span class="n">⑤</span>Linguagem — RAG factual + reescrita na persona</h3>
+<p>O coração da resposta. Combina <b>recuperação factual</b> (para não alucinar) com <b>reescrita
+generativa</b> (para soar como o Buda), e degrada com elegância se algo falha.</p>
+<div class="io">
+  <div class="b in"><span class="k">Entrada</span>Texto/gatilho + contexto (emoção, mudra, histórico)</div>
+  <div class="mid">→</div>
+  <div class="b out"><span class="k">Saída</span>Resposta + <code>fonte</code> + score de recuperação</div>
+</div>
+<p class="spec"><b>RAG:</b> <code>SentenceTransformer all-MiniLM-L6-v2</code> indexa as
+<em>perguntas</em> de um corpus curado de pares Q&amp;A (embeddings normalizados → similaridade de
+cosseno). A consulta busca as mais próximas; o texto devolvido vem do corpus, factualmente correto
+por construção. Limiar de confiança <code>limiar_rag = 0.35</code>.
+<b>Reescrita:</b> <code>ClienteOllama</code> chama o <code>qwen2.5:7b</code> no host
+(<code>/api/chat</code>, <code>keep_alive=2h</code> mantém na VRAM), com o
+<code>SYSTEM_PROMPT_BUDA</code> (persona serena, restrição de estátua) e um prompt de usuário
+condicionado ao contexto. Trocou o <code>llama3.2:3b</code>, que alucinava no caminho livre.</p>
+<p class="spec" style="margin-top:6px"><b>Cascata de fallbacks</b> — o visitante nunca fica sem resposta:</p>
+<div class="cascade">
+  <div class="step s1"><b>rag + ollama</b><small>passagem curada reescrita na persona (caminho feliz)</small></div>
+  <div class="arrow">→</div>
+  <div class="step s2"><b>rag_verbatim</b><small>Ollama falhou/timeout: entrega o texto curado sem reescrita</small></div>
+  <div class="arrow">→</div>
+  <div class="step s3"><b>template</b><small>RAG abaixo do limiar: frase fixa por gatilho</small></div>
+</div>
+<p class="spec">Na <b>voz livre</b> (pergunta sem correspondência, ou follow-up curto), há ainda o
+caminho <code>ollama_livre</code>: reflexão gerada com persona + histórico. Perguntas sobre "este
+gesto" são <b>ancoradas no mudra</b> (<code>PERGUNTAS_POR_MUDRA</code>), não no texto cru.</p>
+</div>
+
+<div class="mod gpu">
+<h3><span class="n">⑥</span>TTS — a voz do Buda</h3>
+<p>Sintetiza a resposta em fala. Voz masculina serena, um pouco mais lenta que o normal.</p>
+<div class="io">
+  <div class="b in"><span class="k">Entrada</span>Texto + voz + velocidade (<code>/falar</code>)</div>
+  <div class="mid">→</div>
+  <div class="b out"><span class="k">Saída</span>WAV mono 24 kHz float32</div>
+</div>
+<p class="spec"><b>Modelo:</b> <b>Kokoro</b> (<code>KPipeline</code>), residente em memória, em CPU.
+Voz padrão <code>af_heart</code>; a persona do robô usa <code>am_michael</code> (masculina,
+calma). <code>speed = TTS_SPEED (0.88)</code> deixa a fala contemplativa e disfarça a latência
+dos modelos maiores; o gateway reduz mais ~10% em expressão aparente negativa. O WAV desce ao PC,
+que o toca — no fluxo com moktak, <b>mixado abafado</b> sobre a batida.</p>
+</div>
+
+<h2>5 · Ritmo guiado por afeto (não-ML) <span class="pill p-blue">PC local</span></h2>
+<div class="mod pc">
+<h3><span class="n">⑦</span>Moktak — o pulso da sessão</h3>
+<p>Não é um modelo de IA: é <b>DSP paramétrico</b> que ressintetiza uma batida de moktak (목탁)
+gravada. Entra aqui porque <b>consome as saídas dos modelos de percepção</b> — é o ponto onde o
+afeto lido vira som.</p>
+<div class="io">
+  <div class="b in"><span class="k">Entrada</span>Expressão + mudra + estado de atenção</div>
+  <div class="mid">→</div>
+  <div class="b out"><span class="k">Saída</span>Batida em laço (BPM/ganho), mixada sob a fala</div>
+</div>
+<p class="spec"><b>Acoplamento com a IA:</b> <code>audio.policy.decide_moktak</code> mapeia a expressão
+para o andamento — negativa <b>48 BPM</b>, negativa + mudra de calma <b>42</b>, neutra <b>60</b>,
+positiva <b>78</b>; atenção <code>DISTRACTED</code> baixa o ganho, <code>NO_FACE</code> silencia.
+A batida cobre as esperas de rede e segue <b>sob a voz</b> do TTS; só cala no turno do visitante
+(senão vazaria no microfone e o STT a transcreveria como ruído).</p>
+</div>
+
+<h2>6 · A cadeia numa interação</h2>
+<p>Juntando tudo, uma sessão percorre os modelos nesta ordem — percepção no PC, voz e linguagem
+no servidor, ida e volta por HTTP:</p>
+<ul>
+  <li><b>Gatilho:</b> ① olhar sustentado 2.5 s abre o Conductor.</li>
+  <li><b>NOTICED:</b> ② expressão e ③ mudra são lidos <em>uma vez</em> e viram contexto; ⑦ moktak
+  começa no andamento que a expressão pede. O contexto vai ao gateway (<code>/interagir</code>).</li>
+  <li><b>Reflexão:</b> ⑤ RAG + Ollama produzem a primeira fala (temperada por emoção/mudra); ⑥ TTS
+  devolve o WAV, tocado sobre a batida.</li>
+  <li><b>Loop de voz:</b> ⑦ silencia → grava a fala → ④ STT transcreve → ⑤ reflete (com o mudra
+  detectado no momento, ancorando perguntas sobre o gesto) → ⑥ fala. Repete enquanto o visitante
+  responde.</li>
+  <li><b>CLOSE:</b> silêncio ou saída encerra; a batida morre e toca a despedida; cooldown ~15 s.</li>
+</ul>
+
+<div class="note">
+<b>Divisão de carga.</b> A visão de <em>gatilho</em> (① atenção) roda localmente e barata, a cada
+frame, porque precisa ser contínua e de baixa latência. Os modelos caros (③ mudra, ④ STT,
+⑤ linguagem, ⑥ TTS) rodam no servidor GPU e são chamados <b>só nos momentos certos</b> —
+evento a evento —, o que mantém o PC leve e concentra o custo onde há aceleração.
+</div>
+
+<div class="foot">
+  Robô do Buda — módulos de IA · gerado em 2026-07-20 · complementa ARQUITETURA_BUDA (visão de
+  sistema). Repositórios: attention-aware-toy (percepção + orquestração), Detector_Visual_de_mudras
+  (mudra-api), Small-Language-Model-…-Alterations (gateway + SLM/RAG + STT + TTS).
+</div>

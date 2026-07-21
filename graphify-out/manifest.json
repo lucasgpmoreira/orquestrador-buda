@@ -1,0 +1,407 @@
+{
+  "Small-Language-Model-for-general-proposals-Alterations/src/gateway/__init__.py": {
+    "mtime": 1784057152.1884713,
+    "ast_hash": "b213b2754fc0f308416b0c6181f75263",
+    "semantic_hash": "b213b2754fc0f308416b0c6181f75263"
+  },
+  "Small-Language-Model-for-general-proposals-Alterations/src/gateway/orquestrador.py": {
+    "mtime": 1784064063.5068088,
+    "ast_hash": "4e2d6400f68c26d3df165811caee3fb7",
+    "semantic_hash": "4e2d6400f68c26d3df165811caee3fb7"
+  },
+  "Small-Language-Model-for-general-proposals-Alterations/src/gateway/servidor_voz.py": {
+    "mtime": 1784064129.4953141,
+    "ast_hash": "38aeffe0fa9830963c26d0474e2cbb9d",
+    "semantic_hash": "38aeffe0fa9830963c26d0474e2cbb9d"
+  },
+  "Small-Language-Model-for-general-proposals-Alterations/src/servidor.py": {
+    "mtime": 1784086188.8453355,
+    "ast_hash": "1a9bfdb973fe3660dd3e7f0461792686",
+    "semantic_hash": "1a9bfdb973fe3660dd3e7f0461792686"
+  },
+  "Small-Language-Model-for-general-proposals-Alterations/src/stt/__init__.py": {
+    "mtime": 1784057152.188549,
+    "ast_hash": "4e8575f5cba662eeacf9513301b149b0",
+    "semantic_hash": "4e8575f5cba662eeacf9513301b149b0"
+  },
+  "Small-Language-Model-for-general-proposals-Alterations/src/stt/servidor_stt.py": {
+    "mtime": 1784057152.1889334,
+    "ast_hash": "f36ae7e66f7a28944a7b837c73a0ce57",
+    "semantic_hash": "f36ae7e66f7a28944a7b837c73a0ce57"
+  },
+  "Small-Language-Model-for-general-proposals-Alterations/src/stt/transcritor.py": {
+    "mtime": 1784057152.1889334,
+    "ast_hash": "d995d0540d13a9665fa78d752190f873",
+    "semantic_hash": "d995d0540d13a9665fa78d752190f873"
+  },
+  "Small-Language-Model-for-general-proposals-Alterations/src/treinar.py": {
+    "mtime": 1784057152.1889334,
+    "ast_hash": "d6c2f510d52a8f3272fdfb297b6de6c8",
+    "semantic_hash": "d6c2f510d52a8f3272fdfb297b6de6c8"
+  },
+  "Small-Language-Model-for-general-proposals-Alterations/src/tts/__init__.py": {
+    "mtime": 1784057152.1889334,
+    "ast_hash": "dc4cc20c3ecbee473fba05d131d0808e",
+    "semantic_hash": "dc4cc20c3ecbee473fba05d131d0808e"
+  },
+  "Small-Language-Model-for-general-proposals-Alterations/src/tts/servidor_tts.py": {
+    "mtime": 1784057152.1892388,
+    "ast_hash": "a89b40bf8a72c478d3a81d35de471305",
+    "semantic_hash": "a89b40bf8a72c478d3a81d35de471305"
+  },
+  "Small-Language-Model-for-general-proposals-Alterations/src/tts/sintetizador.py": {
+    "mtime": 1784057152.1892388,
+    "ast_hash": "16ecc588775252036ab1fe0d5d7a086c",
+    "semantic_hash": "16ecc588775252036ab1fe0d5d7a086c"
+  },
+  "Small-Language-Model-for-general-proposals-Alterations/src/utils/__init__.py": {
+    "mtime": 1784057152.1892388,
+    "ast_hash": "0b6dbbb759d9c2ee70131a261726fc48",
+    "semantic_hash": "0b6dbbb759d9c2ee70131a261726fc48"
+  },
+  "Small-Language-Model-for-general-proposals-Alterations/src/utils/config.py": {
+    "mtime": 1784057152.1894124,
+    "ast_hash": "611fbc319800a9ef45fe55ee7298d85d",
+    "semantic_hash": "611fbc319800a9ef45fe55ee7298d85d"
+  },
+  "Small-Language-Model-for-general-proposals-Alterations/src/utils/dados.py": {
+    "mtime": 1784057152.1894124,
+    "ast_hash": "8986aa8e0cf5e134974cd3d3ae8311dd",
+    "semantic_hash": "8986aa8e0cf5e134974cd3d3ae8311dd"
+  },
+  "Small-Language-Model-for-general-proposals-Alterations/src/utils/modelo.py": {
+    "mtime": 1784057152.1894124,
+    "ast_hash": "726732efd21d91633eccbf8ba37e0db5",
+    "semantic_hash": "726732efd21d91633eccbf8ba37e0db5"
+  },
+  "Small-Language-Model-for-general-proposals-Alterations/src/utils/recuperacao.py": {
+    "mtime": 1784057152.189504,
+    "ast_hash": "3cf49a38d0d429f7c776fc6e4994ca40",
+    "semantic_hash": "3cf49a38d0d429f7c776fc6e4994ca40"
+  },
+  "Small-Language-Model-for-general-proposals-Alterations/testes/sondar_rag.sh": {
+    "mtime": 1784057152.189835,
+    "ast_hash": "3168410306d7103d4d5dbee2b37aa3ef",
+    "semantic_hash": "3168410306d7103d4d5dbee2b37aa3ef"
+  },
+  "Small-Language-Model-for-general-proposals-Alterations/testes/testar_api.sh": {
+    "mtime": 1784057152.189835,
+    "ast_hash": "9aa796c11a13bc5c24d8a1ffe53f0d79",
+    "semantic_hash": "9aa796c11a13bc5c24d8a1ffe53f0d79"
+  },
+  "Small-Language-Model-for-general-proposals-Alterations/testes/testar_voz.sh": {
+    "mtime": 1784057152.189835,
+    "ast_hash": "132778c018f6100930309c6e0525e162",
+    "semantic_hash": "132778c018f6100930309c6e0525e162"
+  },
+  "attention-aware-toy/src/__init__.py": {
+    "mtime": 1784057168.2896605,
+    "ast_hash": "645bd6df04e76ab610c679cde1603036",
+    "semantic_hash": "645bd6df04e76ab610c679cde1603036"
+  },
+  "attention-aware-toy/src/app.py": {
+    "mtime": 1784122277.468306,
+    "ast_hash": "ccc1586866580700e3f843e808ffec03",
+    "semantic_hash": "ccc1586866580700e3f843e808ffec03"
+  },
+  "attention-aware-toy/src/attention/__init__.py": {
+    "mtime": 1784057168.2906861,
+    "ast_hash": "3b1e514feda30e4c5396ee7c5b4bf1f6",
+    "semantic_hash": "3b1e514feda30e4c5396ee7c5b4bf1f6"
+  },
+  "attention-aware-toy/src/attention/detector.py": {
+    "mtime": 1784057168.2908478,
+    "ast_hash": "3623fac5c3925e901ee64f0287f20727",
+    "semantic_hash": "3623fac5c3925e901ee64f0287f20727"
+  },
+  "attention-aware-toy/src/attention/tracker.py": {
+    "mtime": 1784057168.2908478,
+    "ast_hash": "6696efe9f1758d743f9e232490701db8",
+    "semantic_hash": "6696efe9f1758d743f9e232490701db8"
+  },
+  "attention-aware-toy/src/debug/__init__.py": {
+    "mtime": 1784057168.2908478,
+    "ast_hash": "1b967514512e4f3a31a3b74b19c06ead",
+    "semantic_hash": "1b967514512e4f3a31a3b74b19c06ead"
+  },
+  "attention-aware-toy/src/debug/windows.py": {
+    "mtime": 1784057168.2910233,
+    "ast_hash": "bc155146ea2214e391a5bbc51004b2ee",
+    "semantic_hash": "bc155146ea2214e391a5bbc51004b2ee"
+  },
+  "attention-aware-toy/src/emotions/__init__.py": {
+    "mtime": 1784057168.2910233,
+    "ast_hash": "b02bae2f6a07e397e2d8259fd2fa1f5e",
+    "semantic_hash": "b02bae2f6a07e397e2d8259fd2fa1f5e"
+  },
+  "attention-aware-toy/src/emotions/detector.py": {
+    "mtime": 1784057168.2911117,
+    "ast_hash": "4eb52793215f5e8f0b81355a978c81d2",
+    "semantic_hash": "4eb52793215f5e8f0b81355a978c81d2"
+  },
+  "attention-aware-toy/src/emotions/types.py": {
+    "mtime": 1784057168.2911117,
+    "ast_hash": "014058ba56198e6c73afc327366d948e",
+    "semantic_hash": "014058ba56198e6c73afc327366d948e"
+  },
+  "attention-aware-toy/src/llm/__init__.py": {
+    "mtime": 1784057168.2911117,
+    "ast_hash": "b71c243036fdc84ab6f18cab1d356098",
+    "semantic_hash": "b71c243036fdc84ab6f18cab1d356098"
+  },
+  "attention-aware-toy/src/llm/lifecycle.py": {
+    "mtime": 1784057168.2912865,
+    "ast_hash": "2e691d6e47c27335157bba50a83135bc",
+    "semantic_hash": "2e691d6e47c27335157bba50a83135bc"
+  },
+  "attention-aware-toy/src/llm/mocks.py": {
+    "mtime": 1784057168.2912865,
+    "ast_hash": "b575d10bf4fab881a0eeea1a9541ce90",
+    "semantic_hash": "b575d10bf4fab881a0eeea1a9541ce90"
+  },
+  "attention-aware-toy/src/llm/ollama_client.py": {
+    "mtime": 1784057168.2912865,
+    "ast_hash": "79b0a13cb7c3ba0d4f5b3eec0959dbf1",
+    "semantic_hash": "79b0a13cb7c3ba0d4f5b3eec0959dbf1"
+  },
+  "attention-aware-toy/src/llm/response_generator.py": {
+    "mtime": 1784057168.2912865,
+    "ast_hash": "a7970fb858d3fa5e0c0179f746dbae4b",
+    "semantic_hash": "a7970fb858d3fa5e0c0179f746dbae4b"
+  },
+  "attention-aware-toy/src/llm/scene_describer.py": {
+    "mtime": 1784057168.2912865,
+    "ast_hash": "4d7c1bc99d238f9bebe1f8eebf6281a4",
+    "semantic_hash": "4d7c1bc99d238f9bebe1f8eebf6281a4"
+  },
+  "attention-aware-toy/src/profiling.py": {
+    "mtime": 1784057168.2912865,
+    "ast_hash": "eaf6a1335027c061a1ff6388297e2113",
+    "semantic_hash": "eaf6a1335027c061a1ff6388297e2113"
+  },
+  "attention-aware-toy/src/text_app.py": {
+    "mtime": 1784057168.2912865,
+    "ast_hash": "5772b61067da03168e50334fcecd2033",
+    "semantic_hash": "5772b61067da03168e50334fcecd2033"
+  },
+  "attention-aware-toy/tests/test_affect.py": {
+    "mtime": 1784057168.2912865,
+    "ast_hash": "5dd3554cc75f3d5023a2df0698f21757",
+    "semantic_hash": "5dd3554cc75f3d5023a2df0698f21757"
+  },
+  "attention-aware-toy/tests/test_attention_state.py": {
+    "mtime": 1784057168.2917347,
+    "ast_hash": "f9de96e8fc2cd6f161a889576b54cc29",
+    "semantic_hash": "f9de96e8fc2cd6f161a889576b54cc29"
+  },
+  "attention-aware-toy/tests/test_detector.py": {
+    "mtime": 1784057168.2917347,
+    "ast_hash": "818b81ad3388dbfc5def316c3a68b700",
+    "semantic_hash": "818b81ad3388dbfc5def316c3a68b700"
+  },
+  "attention-aware-toy/tests/test_emotions.py": {
+    "mtime": 1784057168.2917347,
+    "ast_hash": "b59b365728b554fdfbfd5b323e5709cd",
+    "semantic_hash": "b59b365728b554fdfbfd5b323e5709cd"
+  },
+  "attention-aware-toy/tests/test_ollama_client.py": {
+    "mtime": 1784057168.2917347,
+    "ast_hash": "f57739e97993d9a134e6092496307777",
+    "semantic_hash": "f57739e97993d9a134e6092496307777"
+  },
+  "attention-aware-toy/tests/test_ollama_preflight.py": {
+    "mtime": 1784057168.2917347,
+    "ast_hash": "9eb92b451eff675db507b823a5f44a3f",
+    "semantic_hash": "9eb92b451eff675db507b823a5f44a3f"
+  },
+  "attention-aware-toy/tests/test_profiling.py": {
+    "mtime": 1784057168.2917347,
+    "ast_hash": "8e7d023b0da2f9ad5fc285fb7ec22038",
+    "semantic_hash": "8e7d023b0da2f9ad5fc285fb7ec22038"
+  },
+  "attention-aware-toy/tests/test_response_generator.py": {
+    "mtime": 1784057168.2917347,
+    "ast_hash": "e7f1a1f8782f2f560ad3a2ad73d63ae5",
+    "semantic_hash": "e7f1a1f8782f2f560ad3a2ad73d63ae5"
+  },
+  "attention-aware-toy/tests/test_scene_describer.py": {
+    "mtime": 1784057168.2917347,
+    "ast_hash": "468dc971c619320ea331797de4e4e804",
+    "semantic_hash": "468dc971c619320ea331797de4e4e804"
+  },
+  "Small-Language-Model-for-general-proposals-Alterations/resposta.wav": {
+    "mtime": 1784057152.187504,
+    "ast_hash": "4c9f0f5cf8282ef83d281d29d465ae3c",
+    "semantic_hash": "4c9f0f5cf8282ef83d281d29d465ae3c"
+  },
+  "Detector_Visual_de_mudras/api/app.py": {
+    "mtime": 1784061537.702242,
+    "ast_hash": "cb343aa053edcd6f22fba28b488fa5c6",
+    "semantic_hash": "cb343aa053edcd6f22fba28b488fa5c6"
+  },
+  "Detector_Visual_de_mudras/api/client_example.py": {
+    "mtime": 1784061537.702242,
+    "ast_hash": "0b43c7f8339c6140807e255de874b67f",
+    "semantic_hash": "0b43c7f8339c6140807e255de874b67f"
+  },
+  "Detector_Visual_de_mudras/api/predictor.py": {
+    "mtime": 1784061537.702242,
+    "ast_hash": "65ed104021c1090239e7836636834e8f",
+    "semantic_hash": "65ed104021c1090239e7836636834e8f"
+  },
+  "Detector_Visual_de_mudras/cnn/make_crops.py": {
+    "mtime": 1784061537.702242,
+    "ast_hash": "81140f6eed5972d9b45e2ff0ae604bd4",
+    "semantic_hash": "81140f6eed5972d9b45e2ff0ae604bd4"
+  },
+  "Detector_Visual_de_mudras/cnn/predict_cnn.py": {
+    "mtime": 1784061537.789578,
+    "ast_hash": "5f1a949565eaccf64461cfab37cd26a6",
+    "semantic_hash": "5f1a949565eaccf64461cfab37cd26a6"
+  },
+  "Detector_Visual_de_mudras/cnn/train_cnn.py": {
+    "mtime": 1784061537.789578,
+    "ast_hash": "052f609f94af101688da5c86c54a0963",
+    "semantic_hash": "052f609f94af101688da5c86c54a0963"
+  },
+  "Detector_Visual_de_mudras/ensemble/fusion_cv.py": {
+    "mtime": 1784061537.804578,
+    "ast_hash": "ff6f8850494b01e1b35030596747ac46",
+    "semantic_hash": "ff6f8850494b01e1b35030596747ac46"
+  },
+  "Detector_Visual_de_mudras/ensemble/predict_fusion.py": {
+    "mtime": 1784061537.8053553,
+    "ast_hash": "39cdedcb35239cc781bd5ac919e4fbec",
+    "semantic_hash": "39cdedcb35239cc781bd5ac919e4fbec"
+  },
+  "Detector_Visual_de_mudras/landmarks/augment_all.py": {
+    "mtime": 1784061537.8465784,
+    "ast_hash": "c29a4b20cb12daaeeeae21be5e21afee",
+    "semantic_hash": "c29a4b20cb12daaeeeae21be5e21afee"
+  },
+  "Detector_Visual_de_mudras/landmarks/cache_landmarks.py": {
+    "mtime": 1784061537.8467274,
+    "ast_hash": "02942ea9cc715ccca8784033f3278f7e",
+    "semantic_hash": "02942ea9cc715ccca8784033f3278f7e"
+  },
+  "Detector_Visual_de_mudras/landmarks/extract_landmarks.py": {
+    "mtime": 1784061537.8467274,
+    "ast_hash": "d03d22fbbea8eaa636783b6ccec75451",
+    "semantic_hash": "d03d22fbbea8eaa636783b6ccec75451"
+  },
+  "Detector_Visual_de_mudras/landmarks/features_v2.py": {
+    "mtime": 1784061537.8467274,
+    "ast_hash": "7db8498d3b874059dbaaa1f32ccaad9d",
+    "semantic_hash": "7db8498d3b874059dbaaa1f32ccaad9d"
+  },
+  "Detector_Visual_de_mudras/landmarks/mirror_augment.py": {
+    "mtime": 1784061537.8467274,
+    "ast_hash": "416b8758731a72fd2ff2720c946d8e2f",
+    "semantic_hash": "416b8758731a72fd2ff2720c946d8e2f"
+  },
+  "Detector_Visual_de_mudras/landmarks/perspective3d.py": {
+    "mtime": 1784061537.8505783,
+    "ast_hash": "ed3fb17be28b3ff5b4b454222fdefe60",
+    "semantic_hash": "ed3fb17be28b3ff5b4b454222fdefe60"
+  },
+  "Detector_Visual_de_mudras/landmarks/predict.py": {
+    "mtime": 1784061537.8505783,
+    "ast_hash": "5617724f1481aa6ada5b3b9c1209b714",
+    "semantic_hash": "5617724f1481aa6ada5b3b9c1209b714"
+  },
+  "Detector_Visual_de_mudras/landmarks/predict_v2.py": {
+    "mtime": 1784061537.8505783,
+    "ast_hash": "6dcf0704031593ff605891b765cc3b8f",
+    "semantic_hash": "6dcf0704031593ff605891b765cc3b8f"
+  },
+  "Detector_Visual_de_mudras/landmarks/train_mlp.py": {
+    "mtime": 1784061537.8505783,
+    "ast_hash": "8743c18c2d64645405ec41c9bb52c4d1",
+    "semantic_hash": "8743c18c2d64645405ec41c9bb52c4d1"
+  },
+  "Detector_Visual_de_mudras/landmarks/train_v2.py": {
+    "mtime": 1784061537.8505783,
+    "ast_hash": "9ef2269d6d2b308dc89808d5b7da4676",
+    "semantic_hash": "9ef2269d6d2b308dc89808d5b7da4676"
+  },
+  "Small-Language-Model-for-general-proposals-Alterations/src/utils/cliente_ollama.py": {
+    "mtime": 1784069788.5482368,
+    "ast_hash": "e6a82d4f769c2e5d868cb3df391ebcdf",
+    "semantic_hash": "e6a82d4f769c2e5d868cb3df391ebcdf"
+  },
+  "Small-Language-Model-for-general-proposals-Alterations/src/utils/memoria.py": {
+    "mtime": 1784063817.7479405,
+    "ast_hash": "5143783d6185344f0abc3d3c5b940d4f",
+    "semantic_hash": "5143783d6185344f0abc3d3c5b940d4f"
+  },
+  "Small-Language-Model-for-general-proposals-Alterations/src/utils/prompts.py": {
+    "mtime": 1784082285.8507962,
+    "ast_hash": "e266d0d4f477948f09862d9b984dadee",
+    "semantic_hash": "e266d0d4f477948f09862d9b984dadee"
+  },
+  "Small-Language-Model-for-general-proposals-Alterations/testes/fuzz_falibilidade.py": {
+    "mtime": 1784078783.2934732,
+    "ast_hash": "78cdc3eb29d746da76af7d3da925f1dd",
+    "semantic_hash": "78cdc3eb29d746da76af7d3da925f1dd"
+  },
+  "Small-Language-Model-for-general-proposals-Alterations/testes/relatorio_interacoes.py": {
+    "mtime": 1784072071.7547567,
+    "ast_hash": "ab118b4ff6d2787e5ddbaea98a19c0d3",
+    "semantic_hash": "ab118b4ff6d2787e5ddbaea98a19c0d3"
+  },
+  "Small-Language-Model-for-general-proposals-Alterations/testes/testar_interagir.sh": {
+    "mtime": 1784070784.1058795,
+    "ast_hash": "d0f6d7064b039b45f84c963eec4ada70",
+    "semantic_hash": "d0f6d7064b039b45f84c963eec4ada70"
+  },
+  "attention-aware-toy/scripts/test_integration.py": {
+    "mtime": 1784064237.0841382,
+    "ast_hash": "de26859652da7dd8dec6e21154e26fbf",
+    "semantic_hash": "de26859652da7dd8dec6e21154e26fbf"
+  },
+  "attention-aware-toy/src/audio/__init__.py": {
+    "mtime": 1784064198.7478445,
+    "ast_hash": "d82b4fd63762a564e301167f930e131d",
+    "semantic_hash": "d82b4fd63762a564e301167f930e131d"
+  },
+  "attention-aware-toy/src/audio/player.py": {
+    "mtime": 1784064203.9378843,
+    "ast_hash": "8fbd8234d8e8a4da3ee3e0e3b9031727",
+    "semantic_hash": "8fbd8234d8e8a4da3ee3e0e3b9031727"
+  },
+  "attention-aware-toy/src/audio/recorder.py": {
+    "mtime": 1784064214.3129637,
+    "ast_hash": "63e4174d21ae92f83295803d7bd5d777",
+    "semantic_hash": "63e4174d21ae92f83295803d7bd5d777"
+  },
+  "attention-aware-toy/src/clients/__init__.py": {
+    "mtime": 1784064176.0536706,
+    "ast_hash": "0515d5be2d4e47f045ee7f1b4ce9158c",
+    "semantic_hash": "0515d5be2d4e47f045ee7f1b4ce9158c"
+  },
+  "attention-aware-toy/src/clients/mudra_client.py": {
+    "mtime": 1784064183.1317248,
+    "ast_hash": "d546a2f8899293ca0622a573de4d0824",
+    "semantic_hash": "d546a2f8899293ca0622a573de4d0824"
+  },
+  "attention-aware-toy/src/clients/slm_client.py": {
+    "mtime": 1784121018.0158188,
+    "ast_hash": "7b4bf274ea61f18785550509198434ff",
+    "semantic_hash": "7b4bf274ea61f18785550509198434ff"
+  },
+  "attention-aware-toy/src/config.py": {
+    "mtime": 1784120990.9266124,
+    "ast_hash": "6d09a8b03c128cdf0928e1b02f150758",
+    "semantic_hash": "6d09a8b03c128cdf0928e1b02f150758"
+  },
+  "attention-aware-toy/src/startup_checks.py": {
+    "mtime": 1784064220.062008,
+    "ast_hash": "0902d451f10c90c755736d3b28aa6f51",
+    "semantic_hash": "0902d451f10c90c755736d3b28aa6f51"
+  },
+  "teste_interagir.wav": {
+    "mtime": 1784071762.6593914,
+    "ast_hash": "59e2db61f1d5bd6067bf4b1c507d69bd",
+    "semantic_hash": "59e2db61f1d5bd6067bf4b1c507d69bd"
+  }
+}

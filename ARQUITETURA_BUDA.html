@@ -1,0 +1,318 @@
+<meta charset="utf-8">
+<title>Arquitetura — Robô do Buda</title>
+<style>
+  @page { size: A4; margin: 15mm 14mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #23272e; font-size: 10.6pt; line-height: 1.5; margin: 0;
+  }
+  h1, h2, h3 { color: #1c2530; line-height: 1.2; }
+  h1 { font-size: 23pt; margin: 0 0 2px; letter-spacing: -.3px; }
+  h2 {
+    font-size: 14.5pt; margin: 22px 0 8px; padding-bottom: 5px;
+    border-bottom: 2px solid #d7ad78; break-after: avoid;
+  }
+  h3 { font-size: 11.5pt; margin: 14px 0 4px; color: #8a5a1c; break-after: avoid; }
+  p { margin: 6px 0; }
+  .lead { color: #55606c; font-size: 11pt; }
+  code, .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-size: 9.3pt; }
+  code { background: #f3f0ea; padding: 1px 5px; border-radius: 4px; color: #7a4e12; }
+  .cover {
+    border-left: 6px solid #b9812f; padding: 4px 0 8px 16px; margin-bottom: 6px;
+  }
+  .meta { color: #7a828c; font-size: 9.4pt; margin-top: 6px; }
+  .avoid { break-inside: avoid; }
+  figure { margin: 10px 0 4px; break-inside: avoid; }
+  figcaption { font-size: 9pt; color: #7a828c; text-align: center; margin-top: 3px; }
+  svg { width: 100%; height: auto; display: block; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 9.6pt; }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid #e3ddd2; vertical-align: top; }
+  th { background: #f7f1e6; color: #6d4b18; font-weight: 600; border-bottom: 1.5px solid #d7ad78; }
+  tr:nth-child(even) td { background: #faf8f4; }
+  .pill { display: inline-block; padding: 1px 7px; border-radius: 20px; font-size: 8.6pt; font-weight: 600; }
+  .p-gold { background: #f0e0c4; color: #8a5a1c; }
+  .p-blue { background: #dbe7f5; color: #2f5586; }
+  ul { margin: 5px 0; padding-left: 20px; }
+  li { margin: 2px 0; }
+  .cascade { display: flex; align-items: stretch; gap: 6px; margin: 8px 0; flex-wrap: wrap; }
+  .step { flex: 1; min-width: 120px; border-radius: 8px; padding: 8px 10px; border: 1px solid; }
+  .s1 { background: #eaf3ea; border-color: #a9cca9; }
+  .s2 { background: #fdf3e0; border-color: #e6c47f; }
+  .s3 { background: #f6e9e6; border-color: #d8a99e; }
+  .step b { display: block; font-size: 10pt; }
+  .step small { color: #55606c; }
+  .arrow { align-self: center; color: #b9812f; font-weight: 700; font-size: 13pt; }
+  .note { background: #f7f1e6; border-left: 4px solid #b9812f; padding: 7px 12px; border-radius: 0 6px 6px 0; margin: 10px 0; break-inside: avoid; }
+  .foot { margin-top: 20px; padding-top: 8px; border-top: 1px solid #e3ddd2; color: #9aa0a8; font-size: 8.6pt; }
+</style>
+
+<div class="cover">
+  <h1>Arquitetura — Robô do Buda</h1>
+  <div class="lead">Estátua interativa que conversa com visitantes de uma mostra de arte:
+  reage ao olhar, reflete e responde por voz, com persona serena.</div>
+  <div class="meta">Documento técnico · 2026-07-17 · três repositórios independentes,
+  deploy dividido (servidor GPU + PC local)</div>
+</div>
+
+<h2>1 · Visão geral</h2>
+<p>O sistema é composto por <b>três repositórios independentes</b> que se comunicam por
+HTTP. O <b>gatilho único</b> de interação é a <b>atenção sustentada</b> (olhar deliberado
+por ~2,5 s); o mudra (gesto das mãos do visitante) e a expressão facial não disparam nada —
+entram apenas como <b>tempero</b> do contexto. Depois de falar, o Buda escuta o visitante e
+conversa por voz. O robô é uma <b>estátua</b>: não forma gestos com as mãos.</p>
+
+<p>O deploy é <b>dividido</b>: os serviços pesados (LLM, STT, TTS, detecção de mudra) rodam
+num <b>servidor GPU</b> acessado por SSH, em outra cidade; o <b>orquestrador</b> — que usa
+webcam, microfone e alto-falantes — roda no <b>PC local</b>, alcançando o servidor por
+Tailscale + túnel SSH.</p>
+
+<figure class="avoid">
+<svg viewBox="0 0 1040 616" role="img" aria-label="Diagrama de componentes">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/>
+    </marker>
+    <marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b9812f"/>
+    </marker>
+  </defs>
+  <style>
+    .zt{font:700 12.5px sans-serif;fill:#5a4a33;letter-spacing:.5px}
+    .bt{font:700 12.5px sans-serif;fill:#1c2530}
+    .bs{font:10px sans-serif;fill:#5b636d}
+    .mo{font:600 11px "Consolas",monospace;fill:#7a4e12}
+    .el{font:9.3px sans-serif;fill:#9a6a24}
+    .eg{font:italic 9.3px sans-serif;fill:#8a5a1c}
+    .edge{stroke:#6b7280;stroke-width:1.4;fill:none}
+    .net{stroke:#b9812f;stroke-width:2;fill:none}
+  </style>
+
+  <!-- PC ZONE -->
+  <rect x="16" y="46" width="300" height="548" rx="14" fill="#eef4fb" stroke="#8fb0d6" stroke-width="1.5"/>
+  <text class="zt" x="166" y="72" text-anchor="middle">PC LOCAL · Pop!_OS</text>
+  <rect x="28" y="86" width="86" height="40" rx="7" fill="#fff" stroke="#9db8d6"/>
+  <text class="bs" x="71" y="110" text-anchor="middle">Webcam</text>
+  <rect x="120" y="86" width="86" height="40" rx="7" fill="#fff" stroke="#9db8d6"/>
+  <text class="bs" x="163" y="110" text-anchor="middle">Microfone</text>
+  <rect x="212" y="86" width="92" height="40" rx="7" fill="#fff" stroke="#9db8d6"/>
+  <text class="bs" x="258" y="110" text-anchor="middle">Alto-falantes</text>
+
+  <rect x="28" y="140" width="276" height="440" rx="10" fill="#f8fbff" stroke="#9db8d6"/>
+  <text class="bt" x="166" y="162" text-anchor="middle">Orquestrador — attention-aware-toy</text>
+  <text class="mo" x="166" y="178" text-anchor="middle">python -m src.app</text>
+
+  <rect x="44" y="192" width="244" height="48" rx="8" fill="#fff" stroke="#9db8d6"/>
+  <text class="bt" x="166" y="212" text-anchor="middle">Gaze / Attention tracker</text>
+  <text class="bs" x="166" y="228" text-anchor="middle">gatilho ÚNICO · 2.5 s (grace 0.4 s)</text>
+
+  <rect x="44" y="250" width="244" height="40" rx="8" fill="#fff" stroke="#9db8d6"/>
+  <text class="bt" x="166" y="275" text-anchor="middle">Emoção (expressão aparente)</text>
+
+  <rect x="44" y="300" width="244" height="66" rx="8" fill="#fff" stroke="#9db8d6"/>
+  <text class="bt" x="166" y="322" text-anchor="middle">Conductor · máquina de estados</text>
+  <text class="bs" x="166" y="340" text-anchor="middle">NOTICED → SPEAK → LISTEN → CLOSE</text>
+  <text class="bs" x="166" y="355" text-anchor="middle">mudra pegajoso da sessão</text>
+
+  <rect x="44" y="376" width="244" height="58" rx="8" fill="#fff" stroke="#9db8d6"/>
+  <text class="bt" x="166" y="400" text-anchor="middle">Clients (HTTP)</text>
+  <text class="bs" x="166" y="418" text-anchor="middle">mudra_client · slm_client</text>
+
+  <rect x="44" y="444" width="244" height="122" rx="8" fill="#fbfdff" stroke="#c3d4e8"/>
+  <text class="bs" x="166" y="463" text-anchor="middle">Áudio &amp; cues (earcons, hum de espera)</text>
+  <text class="bs" x="166" y="479" text-anchor="middle">STT/TTS remotos · som local</text>
+
+  <!-- SERVER ZONE -->
+  <rect x="560" y="34" width="464" height="560" rx="14" fill="#fbf3e8" stroke="#d7ad78" stroke-width="1.5"/>
+  <text class="zt" x="792" y="60" text-anchor="middle">SERVIDOR GPU · Docker Compose (SSH, outra cidade)</text>
+
+  <!-- gateway -->
+  <rect x="590" y="78" width="210" height="56" rx="9" fill="#fff" stroke="#c9a06a" stroke-width="1.4"/>
+  <text class="bt" x="695" y="100" text-anchor="middle">Gateway  :8080</text>
+  <text class="bs" x="695" y="118" text-anchor="middle">/interagir · /conversar</text>
+
+  <!-- stt -->
+  <rect x="590" y="158" width="210" height="52" rx="9" fill="#fff" stroke="#c9a06a"/>
+  <text class="bt" x="695" y="179" text-anchor="middle">STT  :9001</text>
+  <text class="bs" x="695" y="196" text-anchor="middle">Whisper medium (CPU int8)</text>
+
+  <!-- servidor -->
+  <rect x="590" y="230" width="210" height="62" rx="9" fill="#fff" stroke="#c9a06a" stroke-width="1.6"/>
+  <text class="bt" x="695" y="251" text-anchor="middle">Servidor SLM  :8500</text>
+  <text class="bs" x="695" y="267" text-anchor="middle">(interno :8000) · RAG + persona</text>
+  <text class="bs" x="695" y="282" text-anchor="middle">cascata de fallbacks</text>
+
+  <!-- tts -->
+  <rect x="590" y="312" width="210" height="52" rx="9" fill="#fff" stroke="#c9a06a"/>
+  <text class="bt" x="695" y="333" text-anchor="middle">TTS  :9002</text>
+  <text class="bs" x="695" y="350" text-anchor="middle">Kokoro af_heart (CPU, inglês)</text>
+
+  <!-- mudra api -->
+  <rect x="590" y="392" width="210" height="52" rx="9" fill="#fff" stroke="#c9a06a"/>
+  <text class="bt" x="695" y="413" text-anchor="middle">Mudra-API  :8001</text>
+  <text class="bs" x="695" y="430" text-anchor="middle">/predict/base64</text>
+
+  <!-- ollama (host) -->
+  <rect x="832" y="150" width="176" height="64" rx="9" fill="#fdf6ea" stroke="#c9a06a" stroke-dasharray="5 3"/>
+  <text class="bt" x="920" y="172" text-anchor="middle">Ollama  :11434</text>
+  <text class="bs" x="920" y="189" text-anchor="middle">host · fora do compose</text>
+  <text class="bs" x="920" y="204" text-anchor="middle">qwen2.5:7b · GPU</text>
+
+  <!-- corpus -->
+  <rect x="832" y="248" width="176" height="72" rx="9" fill="#fdf6ea" stroke="#c9a06a"/>
+  <text class="bt" x="920" y="270" text-anchor="middle">Corpus RAG</text>
+  <text class="bs" x="920" y="287" text-anchor="middle">buddhism_en · mudras_en</text>
+  <text class="bs" x="920" y="302" text-anchor="middle">coreano_en (.jsonl)</text>
+
+  <!-- gateway rail to stt/servidor/tts -->
+  <path class="edge" d="M600,134 L576,134 L576,341"/>
+  <path class="edge" d="M576,184 L588,184" marker-end="url(#ar)"/>
+  <path class="edge" d="M576,256 L588,256" marker-end="url(#ar)"/>
+  <path class="edge" d="M576,341 L588,341" marker-end="url(#ar)"/>
+  <text class="bs" x="571" y="150" text-anchor="end" transform="rotate(-90 571 150)"></text>
+
+  <!-- servidor -> ollama / corpus -->
+  <path class="edge" d="M800,250 L832,190" marker-end="url(#ar)"/>
+  <path class="edge" d="M800,272 L832,278" marker-end="url(#ar)"/>
+  <text class="el" x="812" y="222">reescreve</text>
+  <text class="el" x="806" y="292">busca</text>
+
+  <!-- NETWORK cross arrows -->
+  <path class="net" d="M304,398 C 420,360 470,150 588,106" marker-end="url(#arg)"/>
+  <text class="eg" x="410" y="235" text-anchor="middle">HTTP :8080</text>
+  <text class="eg" x="410" y="249" text-anchor="middle">/interagir · /conversar</text>
+
+  <path class="net" d="M304,414 C 430,470 470,430 588,418" marker-end="url(#arg)"/>
+  <text class="eg" x="430" y="452" text-anchor="middle">HTTP :8001 · /predict</text>
+
+  <!-- tunnel band -->
+  <rect x="352" y="300" width="168" height="44" rx="10" fill="#f3ead9" stroke="#d7ad78" stroke-dasharray="4 3"/>
+  <text class="bt" x="436" y="320" text-anchor="middle" font-size="10.5">Tailscale + túnel SSH</text>
+  <text class="mo" x="436" y="336" text-anchor="middle" font-size="9.5">-L 8001  ·  -L 8080</text>
+</svg>
+<figcaption>Figura 1 — Componentes e comunicação. O PC só conhece o Gateway (:8080) e a
+Mudra-API (:8001); o Gateway orquestra STT, Servidor SLM e TTS internamente.</figcaption>
+</figure>
+
+<h2>2 · Serviços e portas</h2>
+<table>
+  <tr><th>Serviço</th><th>Porta (host)</th><th>Onde</th><th>Papel</th></tr>
+  <tr><td><b>Orquestrador</b> (attention-aware-toy)</td><td>—</td><td><span class="pill p-blue">PC</span></td><td>Webcam/mic/som, gatilho de olhar, máquina de estados, cues de áudio.</td></tr>
+  <tr><td><b>Gateway</b></td><td>8080</td><td><span class="pill p-gold">Servidor</span></td><td>Fachada de voz: <code>/interagir</code>, <code>/conversar</code>. Orquestra STT→SLM→TTS.</td></tr>
+  <tr><td><b>Servidor SLM</b></td><td>8500 <span class="mono">(int 8000)</span></td><td><span class="pill p-gold">Servidor</span></td><td>RAG + persona do Buda. <code>/perguntar</code>, <code>/interagir</code>. Reescreve via Ollama.</td></tr>
+  <tr><td><b>STT</b></td><td>9001</td><td><span class="pill p-gold">Servidor</span></td><td>Transcrição de voz (Whisper medium, CPU int8, vocabulário do domínio).</td></tr>
+  <tr><td><b>TTS</b></td><td>9002</td><td><span class="pill p-gold">Servidor</span></td><td>Síntese de fala (Kokoro, voz <code>af_heart</code>, inglês, CPU).</td></tr>
+  <tr><td><b>Mudra-API</b></td><td>8001</td><td><span class="pill p-gold">Servidor</span></td><td>Detecção de mudra por frame (<code>/predict/base64</code>), 10 classes + esqueleto da mão.</td></tr>
+  <tr><td><b>Ollama</b></td><td>11434</td><td><span class="pill p-gold">Servidor (host)</span></td><td>Modelo <code>qwen2.5:7b</code> em GPU, residente. Fora do compose (<code>host.docker.internal</code>).</td></tr>
+</table>
+
+<h2>3 · Fluxo de uma interação</h2>
+<figure class="avoid">
+<svg viewBox="0 0 1040 250" role="img" aria-label="Máquina de estados da interação">
+  <defs>
+    <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/>
+    </marker>
+  </defs>
+  <style>
+    .st{font:700 13px sans-serif;fill:#1c2530}
+    .sd{font:9.6px sans-serif;fill:#55606c}
+    .fl{stroke:#6b7280;stroke-width:1.6;fill:none}
+    .lp{stroke:#b9812f;stroke-width:1.6;fill:none;stroke-dasharray:5 3}
+  </style>
+
+  <rect x="14" y="96" width="118" height="64" rx="10" fill="#eef4fb" stroke="#8fb0d6"/>
+  <text class="st" x="73" y="124" text-anchor="middle">Olhar</text>
+  <text class="sd" x="73" y="142" text-anchor="middle">2.5 s · gatilho</text>
+
+  <path class="fl" d="M132,128 L162,128" marker-end="url(#ar2)"/>
+
+  <rect x="164" y="78" width="196" height="100" rx="10" fill="#fdf3e0" stroke="#e6c47f"/>
+  <text class="st" x="262" y="104" text-anchor="middle">NOTICED</text>
+  <text class="sd" x="262" y="124" text-anchor="middle">cue “eu te vejo”</text>
+  <text class="sd" x="262" y="139" text-anchor="middle">detecta emoção + mudra</text>
+  <text class="sd" x="262" y="154" text-anchor="middle">/interagir · hum de espera</text>
+
+  <path class="fl" d="M360,128 L392,128" marker-end="url(#ar2)"/>
+
+  <rect x="394" y="96" width="132" height="64" rx="10" fill="#eaf3ea" stroke="#a9cca9"/>
+  <text class="st" x="460" y="124" text-anchor="middle">SPEAK</text>
+  <text class="sd" x="460" y="142" text-anchor="middle">fala (TTS)</text>
+
+  <path class="fl" d="M526,128 L558,128" marker-end="url(#ar2)"/>
+
+  <rect x="560" y="78" width="208" height="100" rx="10" fill="#fdf3e0" stroke="#e6c47f"/>
+  <text class="st" x="664" y="104" text-anchor="middle">LISTEN</text>
+  <text class="sd" x="664" y="124" text-anchor="middle">cue “pode falar” · grava</text>
+  <text class="sd" x="664" y="139" text-anchor="middle">/conversar → STT · LLM · TTS</text>
+  <text class="sd" x="664" y="154" text-anchor="middle">hum de espera</text>
+
+  <path class="fl" d="M768,128 L800,128" marker-end="url(#ar2)"/>
+
+  <rect x="802" y="96" width="222" height="64" rx="10" fill="#f6e9e6" stroke="#d8a99e"/>
+  <text class="st" x="913" y="120" text-anchor="middle">CLOSE</text>
+  <text class="sd" x="913" y="138" text-anchor="middle">silêncio/saiu → despedida</text>
+  <text class="sd" x="913" y="152" text-anchor="middle">cooldown ~15 s</text>
+
+  <!-- loop LISTEN -> SPEAK -->
+  <path class="lp" d="M636,78 C 600,36 500,36 460,90" marker-end="url(#ar2)"/>
+  <text class="sd" x="548" y="34" text-anchor="middle" fill="#8a5a1c">enquanto o visitante fala</text>
+</svg>
+<figcaption>Figura 2 — Ciclo de vida (conductor). Emoção e mudra são <em>tempero</em>, não
+gatilho; o loop SPEAK↔LISTEN continua a conversa por voz até o silêncio.</figcaption>
+</figure>
+
+<h2>4 · Pipeline de linguagem (cascata de fallbacks)</h2>
+<p>Para cada resposta, o Servidor SLM recupera a passagem curada mais próxima (RAG) e a
+<b>reescreve</b> na persona do Buda via Ollama, condicionada ao contexto (gatilho, mudra,
+expressão). Se algum passo falha, degrada com elegância — o visitante nunca fica sem
+resposta:</p>
+<div class="cascade">
+  <div class="step s1"><b>rag + ollama</b><small>passagem curada reescrita na persona (caminho feliz)</small></div>
+  <div class="arrow">→</div>
+  <div class="step s2"><b>rag_verbatim</b><small>Ollama falhou/timeout: entrega o texto curado sem reescrita</small></div>
+  <div class="arrow">→</div>
+  <div class="step s3"><b>template</b><small>RAG abaixo do limiar: frase fixa por gatilho</small></div>
+</div>
+<p style="margin-top:6px">No fluxo de <b>voz livre</b> (pergunta sem correspondência no corpus,
+ou follow-up como “yes”), há ainda o caminho <span class="pill p-gold">ollama_livre</span>:
+reflexão gerada com a persona e o histórico, em vez de um template genérico.</p>
+
+<div class="note">
+<b>Ancoragem de mudra.</b> Quando o visitante pergunta sobre “este/aquele gesto”, a busca é
+ancorada no mudra mostrado (via <code>PERGUNTAS_POR_MUDRA</code>), não no texto cru — senão
+“what is this mudra?” casaria por acaso. O mudra é <b>pegajoso por sessão</b>: se a mão já
+baixou ao falar, usa-se o gesto que abriu a interação.
+</div>
+
+<h2>5 · Decisões e parâmetros-chave</h2>
+<table>
+  <tr><th>Tema</th><th>Decisão</th><th>Ajuste</th></tr>
+  <tr><td>Gatilho</td><td>Olhar sustentado é o <b>único</b> gatilho; mudra e emoção são tempero.</td><td><code>ATTENTION_DURATION_SECONDS=2.5</code>, grace 0.4 s</td></tr>
+  <tr><td>Restrição física</td><td>O Buda é estátua: nunca reivindica formar um gesto — o mudra é sempre do visitante.</td><td><code>SYSTEM_PROMPT_BUDA</code></td></tr>
+  <tr><td>Resposta sobre mudra</td><td>Didática: nomeia, descreve a formação em termos impessoais, dá o simbolismo.</td><td>ramo pergunta+mudra do prompt</td></tr>
+  <tr><td>Reescrita (LLM)</td><td><code>qwen2.5:7b</code> (trocou <code>llama3.2:3b</code> por alucinar no caminho livre).</td><td>~1.9 s · residente 2 h</td></tr>
+  <tr><td>Transcrição (STT)</td><td>Whisper <b>medium</b> + <code>initial_prompt</code> do domínio + <code>vad_filter</code>.</td><td><code>MODELO_WHISPER=medium</code></td></tr>
+  <tr><td>Ritmo de fala</td><td>Voz um pouco mais lenta; cue “hum” em loop cobre a latência de rede.</td><td><code>TTS_SPEED=0.88</code></td></tr>
+  <tr><td>Rede</td><td>Tailscale entre cidades; conferir rota <b>direta</b> (não relay/DERP).</td><td><code>tailscale status</code></td></tr>
+</table>
+
+<h2>6 · Deploy &amp; rede</h2>
+<ul>
+  <li><b>Servidor GPU:</b> <code>docker compose up -d</code> sobe gateway, STT, TTS e Servidor SLM;
+  Ollama roda no host (<code>OLLAMA_HOST=0.0.0.0</code>). Código é volume <code>:ro</code> —
+  mudança de código = <code>rsync</code> + <code>docker compose restart &lt;serviço&gt;</code>;
+  mudança de env precisa de <code>up -d</code> (recria).</li>
+  <li><b>PC local:</b> orquestrador bare-metal em venv — <code>CAMERA_INDEX=1 python -m src.app</code>.</li>
+  <li><b>Túnel:</b> <code>ssh -N -L 8001:localhost:8001 -L 8080:localhost:8080 $SRV</code>
+  (adicione <code>-L 8500</code> para sondar o SLM direto).</li>
+  <li><b>Corpus RAG:</b> arquivos <code>.jsonl</code> em <code>dados/</code> (<code>CAMINHO_DADOS</code> +
+  <code>CAMINHO_DADOS_EXTRA</code>); reindexa ao reiniciar o Servidor SLM (não retreina modelo).</li>
+</ul>
+
+<div class="foot">
+  Robô do Buda — documento de arquitetura gerado em 2026-07-17. Repositórios:
+  attention-aware-toy (orquestrador), Small-Language-Model-…-Alterations (gateway + SLM + STT/TTS),
+  Detector_Visual_de_mudras (mudra-api).
+</div>
