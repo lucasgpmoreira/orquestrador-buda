@@ -11,6 +11,7 @@ import mediapipe as mp
 import numpy as np
 from numpy.typing import NDArray
 
+from src.config import GAZE_PITCH_OFFSET_DEG, GAZE_PITCH_TOLERANCE_DEG
 from src.profiling import profile_block, profile_step
 
 
@@ -87,14 +88,20 @@ def _head_rotation(
 
 
 def _head_pose_score(matrix: NDArray[np.float64]) -> float:
-    """Score a MediaPipe facial transformation (neutral pose is identity)."""
+    """Score a MediaPipe facial transformation (neutral pose is identity).
+
+    O pitch é medido em torno de um IDEAL deslocável (`GAZE_PITCH_OFFSET_DEG`),
+    não de zero: como o olho do robô fica abaixo da câmera, o "olhar certo"
+    inclina a cabeça um pouco pra baixo, e esse offset faz isso contar como
+    atenção. `GAZE_PITCH_TOLERANCE_DEG` controla o quão permissivo é o pitch.
+    """
     _, angles = _head_rotation(matrix)
-    pitch, yaw, roll = (abs(value) for value in angles)
+    pitch, yaw, roll = angles  # com sinal (o offset precisa do sinal do pitch)
 
     # Looking sideways/up/down is stronger evidence than a slight head roll.
-    pitch_score = _clamp01(1.0 - pitch / 22.0)
-    yaw_score = _clamp01(1.0 - yaw / 28.0)
-    roll_score = _clamp01(1.0 - roll / 30.0)
+    pitch_score = _clamp01(1.0 - abs(pitch - GAZE_PITCH_OFFSET_DEG) / GAZE_PITCH_TOLERANCE_DEG)
+    yaw_score = _clamp01(1.0 - abs(yaw) / 28.0)
+    roll_score = _clamp01(1.0 - abs(roll) / 30.0)
     weighted_mean = 0.40 * pitch_score + 0.45 * yaw_score + 0.15 * roll_score
     # A single large rotation must not be hidden by the other two neutral axes.
     return 0.70 * min(pitch_score, yaw_score, roll_score) + 0.30 * weighted_mean

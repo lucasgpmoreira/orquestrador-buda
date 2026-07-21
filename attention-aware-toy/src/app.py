@@ -27,6 +27,7 @@ from src.conductor import Conductor
 from src.clients import MudraClient, SLMClient
 from src.config import (
     ATTENTION_DURATION_SECONDS,
+    ATTENTION_THRESHOLD,
     CAMERA_INDEX,
     EMOTION_SAMPLE_FPS,
     EMOTION_SMOOTH_SECONDS,
@@ -333,6 +334,7 @@ def _attention_worker(
                 state = AttentionState.classify(
                     result.score,
                     face_detected=result.face_box is not None,
+                    threshold=ATTENTION_THRESHOLD,
                 )
                 now = time.monotonic()
                 gaze_duration = gaze_tracker.update(state, now)

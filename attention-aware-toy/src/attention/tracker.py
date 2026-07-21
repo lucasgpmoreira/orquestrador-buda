@@ -13,11 +13,18 @@ class AttentionState(IntEnum):
     ATTENDING = 4
 
     @classmethod
-    def classify(cls, score: float, face_detected: bool) -> "AttentionState":
-        """Map face presence and attention score to a discrete state."""
+    def classify(
+        cls, score: float, face_detected: bool, threshold: float = 0.70
+    ) -> "AttentionState":
+        """Map face presence and attention score to a discrete state.
+
+        `threshold` é o corte para ATTENDING (o gatilho de gaze), vindo do
+        ATTENTION_THRESHOLD — menor = dispara mais fácil. As faixas abaixo só
+        colorem o painel de debug.
+        """
         if not face_detected:
             return cls.NO_FACE
-        if score > 0.70:
+        if score >= threshold:
             return cls.ATTENDING
         if score > 0.50:
             return cls.DISTRACTED

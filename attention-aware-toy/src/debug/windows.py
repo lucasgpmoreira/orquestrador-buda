@@ -61,9 +61,13 @@ def draw_attention_overlay(
         2,
         cv2.LINE_AA,
     )
+    # pitch/yaw ao lado do tempo: o pitch é o número a copiar pro
+    # GAZE_PITCH_OFFSET_DEG (peça alguém olhar o olho do robô e leia aqui).
+    angles = result.features.head_angles if result.features is not None else None
+    pose_txt = f"   p:{angles[0]:.0f} y:{angles[1]:.0f}" if angles is not None else ""
     cv2.putText(
         frame,
-        f"olhar sustentado: {gaze_duration:.1f}s",
+        f"olhar: {gaze_duration:.1f}s{pose_txt}",
         (16, 54),
         cv2.FONT_HERSHEY_SIMPLEX,
         0.5,

@@ -26,7 +26,19 @@ def _env_bool(name: str, default: bool) -> bool:
 
 # --- Camera / attention gating (moved from app.py) ---
 CAMERA_INDEX = _env_int("CAMERA_INDEX", 0)
+# Score MÍNIMO (0..1) para o estado virar ATTENDING (o gatilho de gaze). MENOR =
+# MENOS sensível/exigente, dispara mais fácil. Calibre no local vendo o score no
+# painel: ATTENTION_THRESHOLD=0.6 python -m src.app
 ATTENTION_THRESHOLD = _env_float("ATTENTION_THRESHOLD", 0.7)
+# O olho do robô fica ABAIXO da câmera, então olhar "reto pro olho" inclina a
+# cabeça um pouco pra baixo — o que o detector penalizaria como desvio. Este
+# offset (GRAUS) desloca o pitch "ideal" para baixo, fazendo esse olhar contar
+# como atenção. CALIBRE no local: veja o pitch no painel enquanto alguém olha o
+# olho e ponha esse valor aqui (o sinal depende do modelo; teste + e -).
+GAZE_PITCH_OFFSET_DEG = _env_float("GAZE_PITCH_OFFSET_DEG", 0.0)
+# Tolerância do pitch (graus) em torno do ideal. MAIOR = MENOS sensível a
+# inclinação vertical da cabeça.
+GAZE_PITCH_TOLERANCE_DEG = _env_float("GAZE_PITCH_TOLERANCE_DEG", 22.0)
 # Quanto tempo de olhar sustentado dispara a interação. Maior = olhar mais
 # deliberado (a pessoa realmente parou diante da obra), menos disparo por relance.
 # O rastreador tolera piscadas/jitter, então esse tempo é de atenção "real".

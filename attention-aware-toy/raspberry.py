@@ -30,6 +30,28 @@ import sys
 import time
 from pathlib import Path
 
+
+def _carregar_env_file() -> None:
+    """Carrega raspberry.env (ao lado deste arquivo) para o ambiente, se existir.
+
+    É o ÚNICO lugar de configuração do cliente: em vez de digitar variáveis a
+    cada vez (e às vezes esquecer, deixando os defaults valerem), edite o
+    raspberry.env. Usa setdefault, então uma variável passada inline AINDA
+    sobrescreve o arquivo. O mesmo arquivo serve de EnvironmentFile no systemd.
+    """
+    env_path = Path(__file__).resolve().parent / "raspberry.env"
+    if not env_path.is_file():
+        return
+    for linha in env_path.read_text().splitlines():
+        linha = linha.strip()
+        if not linha or linha.startswith("#") or "=" not in linha:
+            continue
+        chave, _, valor = linha.partition("=")
+        os.environ.setdefault(chave.strip(), valor.strip().strip('"').strip("'"))
+
+
+_carregar_env_file()  # ANTES de ler qualquer os.environ abaixo
+
 # ---------------------------------------------------------------------------
 # CONFIG (tudo overridável por env — nada de segredo escrito aqui dentro)
 # ---------------------------------------------------------------------------
@@ -324,19 +346,27 @@ def main() -> int:
         _fatal("autossh não encontrado. Instale:  sudo apt install autossh")
 
     try:
-        # 1) Túnel
-        log("subindo o túnel SSH...")
-        tunel = iniciar(cmd_tunel)
-
-        if not esperar_tunel():
-            if _encerrando:
-                return 0
-            _fatal(
-                "o túnel não abriu as portas a tempo.\n"
-                "  - modo chave? rode antes:  ssh-copy-id " + SRV + "\n"
-                "  - servidor no ar e Tailscale conectado? (tailscale status)\n"
-                "  - as portas 8001/8080 estão de pé no servidor?"
-            )
+        # 1) Túnel — mas se as portas JÁ estão abertas, um túnel já está de pé
+        #    (execução anterior ou autossh manual). Subir outro só daria "Address
+        #    already in use" e o autossh morreria. Então REUTILIZA o existente.
+        alvo = PORTAS + EXTRA_PORTS
+        if all(porta_aberta(p) for p in alvo):
+            log(f"portas {alvo} já abertas — um túnel já está de pé; REUTILIZANDO.")
+            log("  (quer um túnel novo? mate o antigo antes:  pkill -f autossh )")
+            tunel = None
+        else:
+            log("subindo o túnel SSH...")
+            tunel = iniciar(cmd_tunel)
+            if not esperar_tunel():
+                if _encerrando:
+                    return 0
+                _fatal(
+                    "o túnel não abriu as portas a tempo.\n"
+                    "  - modo chave? rode antes:  ssh-copy-id " + SRV + "\n"
+                    "  - servidor no ar e Tailscale conectado? (tailscale status)\n"
+                    "  - as portas 8001/8080 estão de pé no servidor?\n"
+                    "  - túnel velho preso? mate com:  pkill -f autossh"
+                )
 
         # 1.5) Pré-voo de câmera: falha rápido e claro se não há câmera acessível,
         #      ou autodetecta o índice certo (evita o crash-loop confuso).
@@ -357,7 +387,8 @@ def main() -> int:
                 try:
                     codigo = app.wait(timeout=2.0)
                 except subprocess.TimeoutExpired:
-                    if tunel.poll() is not None:
+                    # Só vigia o túnel se NÓS o subimos (reutilizado = tunel None).
+                    if tunel is not None and tunel.poll() is not None:
                         log("o autossh morreu; encerrando para religar tudo.")
                         _encerrando = True
                     continue
