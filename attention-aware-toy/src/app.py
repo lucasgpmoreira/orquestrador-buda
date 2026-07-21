@@ -663,7 +663,11 @@ def run() -> None:
             if duas_cameras:
                 hand_packet = latest_hand_frame.get()
                 if hand_packet is not None:
-                    cv2.imshow(MUDRA_CAMERA_WINDOW_NAME, hand_packet.frame)
+                    # O debug do mudra (texto + esqueleto) vai AQUI, na câmera de
+                    # mãos — é onde os landmarks foram detectados, então alinham.
+                    hand_view = hand_packet.frame.copy()
+                    draw_mudra_probe(hand_view, latest_mudra.get(), MUDRA_MIN_PROB, draw_hands=True)
+                    cv2.imshow(MUDRA_CAMERA_WINDOW_NAME, hand_view)
 
             if frame_packet is not None:
                 frame = frame_packet.frame.copy()
@@ -676,7 +680,10 @@ def run() -> None:
                         attention_packet.gaze_duration,
                     )
                     face_present = attention_packet.result.face_box is not None
-                draw_mudra_probe(frame, latest_mudra.get(), MUDRA_MIN_PROB, draw_hands=not duas_cameras)
+                # Uma câmera: mudra na janela do rosto. Duas: o mudra tem janela
+                # própria (acima), então aqui não desenha nada dele.
+                if not duas_cameras:
+                    draw_mudra_probe(frame, latest_mudra.get(), MUDRA_MIN_PROB)
                 now = time.monotonic()
                 board_snapshot = board.snapshot()
                 draw_affect_moktak_hud(frame, board_snapshot, now)
