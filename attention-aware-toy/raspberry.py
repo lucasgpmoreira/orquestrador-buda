@@ -72,7 +72,10 @@ DRY_RUN = os.environ.get("DRY_RUN", "").strip().lower() in ("1", "true", "yes", 
 
 # Caminhos derivados da localização deste arquivo (portável para o Pi).
 AQUI = Path(__file__).resolve().parent          # .../attention-aware-toy
-VENV_PY = AQUI / ".venv" / "bin" / "python"      # python do venv do cliente
+VENV_PY = AQUI / ".venv" / "bin" / "python"      # python do venv do cliente (default)
+# Override do interpretador que roda o app: útil na Raspberry, onde o venv pode
+# estar em outro caminho (ou você quer usar um python do sistema com as deps).
+APP_PYTHON = os.environ.get("APP_PYTHON")
 
 _encerrando = False  # vira True nos handlers de sinal
 
@@ -142,17 +145,31 @@ def _preparar_arquivo_senha() -> Path:
     return SRV_PASS_FILE
 
 
+def python_do_app() -> str:
+    """Resolve o interpretador que roda o app: APP_PYTHON > venv local > erro."""
+    if APP_PYTHON:
+        if not Path(APP_PYTHON).is_file():
+            _fatal(f"APP_PYTHON={APP_PYTHON} não existe.")
+        return APP_PYTHON
+    if VENV_PY.is_file():
+        return str(VENV_PY)
+    _fatal(
+        f"venv do cliente não encontrado em {VENV_PY}.\n"
+        "  O venv é POR MÁQUINA — o do PC não serve na Raspberry (aponta pro\n"
+        "  miniconda x86). Crie um venv NATIVO aqui na Pi:\n"
+        f"    cd {AQUI}\n"
+        "    python3 -m venv .venv\n"
+        "    .venv/bin/pip install -r requirements.robot.txt\n"
+        "  Ou aponte um interpretador pronto:  APP_PYTHON=/caminho/python python3 raspberry.py\n"
+        "  (Aviso: mediapipe/opencv em ARM pode exigir wheels específicas — veja as notas.)"
+    )
+
+
 def montar_comando_app() -> tuple[list[str], dict]:
     """Comando do orquestrador + ambiente com os defaults do kiosk."""
-    if not VENV_PY.is_file():
-        _fatal(
-            f"venv do cliente não encontrado em {VENV_PY}.\n"
-            f"  Crie:  cd {AQUI} && python3 -m venv .venv && "
-            ".venv/bin/pip install -r requirements.robot.txt"
-        )
     env = os.environ.copy()
     env.setdefault("CAMERA_INDEX", CAMERA_INDEX)
-    return [str(VENV_PY), "-m", "src.app"], env
+    return [python_do_app(), "-m", "src.app"], env
 
 
 def _fatal(msg: str) -> None:
@@ -181,7 +198,7 @@ def _probe_cameras() -> list[int] | None:
     """Índices 0..5 que ENTREGAM frame (não só abrem). None se o probe nem rodou."""
     try:
         res = subprocess.run(
-            [str(VENV_PY), "-c", _PROBE_SRC],
+            [python_do_app(), "-c", _PROBE_SRC],
             cwd=str(AQUI), capture_output=True, text=True, timeout=40,
         )
     except Exception as error:  # noqa: BLE001

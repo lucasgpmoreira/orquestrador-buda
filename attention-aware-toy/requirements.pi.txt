@@ -1,0 +1,24 @@
+# Dependências do ORQUESTRADOR na RASPBERRY PI (ARM / aarch64).
+#
+# Igual ao requirements.robot.txt, MAS com o mediapipe SEM pin fixo: o
+# `mediapipe==0.10.35` não tem wheel para toda combinação (arquitetura, versão
+# de Python) da Pi — daí o "could not find a matching version". Aqui deixamos o
+# pip escolher o 0.10.x mais novo que TENHA wheel aarch64 para o seu Python.
+# A API de Tasks usada (FaceLandmarker: pose + blendshapes) é estável no 0.10.x.
+#
+# Fatos confirmados (PyPI): a mediapipe tem wheel aarch64 para cp39..cp312, mas
+# NÃO para cp313. A Pi vem com Python 3.13 → por isso o pin fixo 0.10.35 falhava.
+# Solução: usar Python 3.12. NÃO instale à mão — rode o setup_pi.sh, que monta um
+# Python 3.12 isolado (via uv) e o .venv com estas deps:
+#
+#   cd attention-aware-toy && ./setup_pi.sh
+#
+# O pin abaixo é uma FAIXA de propósito: o pip escolhe o 0.10.x mais novo que
+# tenha wheel aarch64+cp312. Se algum dia não resolver, fixe uma conhecida boa:
+#   mediapipe==0.10.18
+mediapipe>=0.10,<0.11
+opencv-contrib-python>=4.9
+numpy>=1.26,<2.0
+requests>=2.31
+sounddevice>=0.4.6
+scipy>=1.11
