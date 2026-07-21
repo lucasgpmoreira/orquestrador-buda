@@ -64,6 +64,7 @@ from src.state import (
 
 CAMERA_WINDOW_NAME = "Camera"
 EMOTION_SNAPSHOT_WINDOW_NAME = "Emotion Snapshot"
+MUDRA_CAMERA_WINDOW_NAME = "Mudra Camera"
 
 
 # =============================================================================
@@ -649,11 +650,20 @@ def run() -> None:
         cv2.namedWindow(EMOTION_SNAPSHOT_WINDOW_NAME, cv2.WINDOW_NORMAL)
         cv2.moveWindow(CAMERA_WINDOW_NAME, 40, 80)
         cv2.moveWindow(EMOTION_SNAPSHOT_WINDOW_NAME, 760, 80)
+        if duas_cameras:
+            # Preview da câmera de mãos, para você MIRAR na zona dos mudras.
+            cv2.namedWindow(MUDRA_CAMERA_WINDOW_NAME, cv2.WINDOW_NORMAL)
+            cv2.moveWindow(MUDRA_CAMERA_WINDOW_NAME, 40, 560)
 
         while not stop_event.is_set():
             frame_packet = latest_frame.get()
             attention_packet = latest_attention.get()
             snapshot_packet = latest_snapshot.get()
+
+            if duas_cameras:
+                hand_packet = latest_hand_frame.get()
+                if hand_packet is not None:
+                    cv2.imshow(MUDRA_CAMERA_WINDOW_NAME, hand_packet.frame)
 
             if frame_packet is not None:
                 frame = frame_packet.frame.copy()
