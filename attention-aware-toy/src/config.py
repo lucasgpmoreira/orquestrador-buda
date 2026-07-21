@@ -31,6 +31,19 @@ CAMERA_INDEX = _env_int("CAMERA_INDEX", 0)
 # CPU na atenção/emoção. Ex.: CAPTURE_WIDTH=1280 CAPTURE_HEIGHT=720
 CAPTURE_WIDTH = _env_int("CAPTURE_WIDTH", 0)
 CAPTURE_HEIGHT = _env_int("CAPTURE_HEIGHT", 0)
+# Força MJPEG na captura (a câmera comprime o quadro) — essencial p/ duas webcams
+# USB caberem na banda da Pi. Só surte efeito se a câmera suportar; em YUYV-only
+# é no-op (o formato real é logado). 0 desliga.
+CAPTURE_MJPEG = _env_bool("CAPTURE_MJPEG", True)
+
+# --- 2ª câmera dedicada ao mudra (mãos) ---
+# O olho do robô pede campo LARGO (rosto de longe); a mão pede campo APERTADO
+# (mão grande no quadro). Uma 2ª webcam enquadrando a zona das mãos resolve essa
+# tensão. -1 = usa a MESMA câmera do gaze (modo de uma câmera, comportamento atual).
+# A detecção de mudra passa a usar esta câmera; atenção/emoção seguem na do rosto.
+MUDRA_CAMERA_INDEX = _env_int("MUDRA_CAMERA_INDEX", -1)
+MUDRA_CAPTURE_WIDTH = _env_int("MUDRA_CAPTURE_WIDTH", 0)
+MUDRA_CAPTURE_HEIGHT = _env_int("MUDRA_CAPTURE_HEIGHT", 0)
 # Score MÍNIMO (0..1) para o estado virar ATTENDING (o gatilho de gaze). MENOR =
 # MENOS sensível/exigente, dispara mais fácil. Calibre no local vendo o score no
 # painel: ATTENTION_THRESHOLD=0.6 python -m src.app

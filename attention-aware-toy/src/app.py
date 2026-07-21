@@ -30,7 +30,11 @@ from src.config import (
     ATTENTION_THRESHOLD,
     CAMERA_INDEX,
     CAPTURE_HEIGHT,
+    CAPTURE_MJPEG,
     CAPTURE_WIDTH,
+    MUDRA_CAPTURE_HEIGHT,
+    MUDRA_CAPTURE_WIDTH,
+    MUDRA_CAMERA_INDEX,
     EMOTION_SAMPLE_FPS,
     EMOTION_SMOOTH_SECONDS,
     INTERACTION_COOLDOWN,
@@ -169,6 +173,7 @@ def draw_mudra_probe(
     frame: NDArray[np.uint8],
     probe: MudraProbe | None,
     min_prob: float,
+    draw_hands: bool = True,
 ) -> None:
     """Leitor ao vivo da detecção de mudra no canto superior DIREITO.
 
@@ -196,7 +201,10 @@ def draw_mudra_probe(
     # status == "sampling": há uma detecção crua.
     passed = probe.probability >= min_prob
     color = (0, 220, 0) if passed else (0, 170, 255)  # verde confiante / laranja fraco
-    _draw_hand_outlines(frame, probe, color)
+    # Em duas câmeras, o esqueleto vem da câmera de MÃOS e não bate com o vídeo
+    # do rosto exibido — então não desenha (o texto abaixo continua valendo).
+    if draw_hands:
+        _draw_hand_outlines(frame, probe, color)
 
     shade_region(frame, x0, 8, width - 8, 92)
     maos = f"  ({probe.n_hands} " + ("mao)" if probe.n_hands == 1 else "maos)")
@@ -285,6 +293,52 @@ def _put_latest(queue: Queue, packet) -> None:
         pass
 
 
+def _configurar_captura(camera, width: int, height: int, rotulo: str) -> None:
+    """Aplica MJPEG (se ligado) + resolução numa VideoCapture e loga o que valeu.
+
+    MJPEG deixa a câmera comprimir o quadro → cabe muito mais no USB (crucial p/
+    duas webcams na Pi). Resolução maior dá mais pixels na mão do visitante longe.
+    Em câmera YUYV-only o MJPEG é ignorado sem erro; o fourcc real aparece no log.
+    """
+    if CAPTURE_MJPEG:
+        camera.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
+    if width and height:
+        camera.set(cv2.CAP_PROP_FRAME_WIDTH, width)
+        camera.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
+    real_w = int(camera.get(cv2.CAP_PROP_FRAME_WIDTH))
+    real_h = int(camera.get(cv2.CAP_PROP_FRAME_HEIGHT))
+    try:
+        fourcc = int(camera.get(cv2.CAP_PROP_FOURCC)).to_bytes(4, "little").decode("ascii", "replace")
+    except (ValueError, OverflowError):
+        fourcc = "?"
+    print(f"Câmera [{rotulo}]: {real_w}x{real_h} fourcc={fourcc}")
+
+
+def _mudra_camera_worker(stop_event: Event, latest_hand_frame: LatestValue) -> None:
+    """2ª câmera, dedicada às MÃOS: só captura e publica o frame para o mudra.
+
+    Leve de propósito — a detecção de mudra roda no SERVIDOR, então aqui não há
+    MediaPipe; este worker só mantém `latest_hand_frame` fresco. Se a câmera de
+    mudra falhar, NÃO derruba o app: o Conductor cai de volta na câmera do rosto.
+    """
+    camera = cv2.VideoCapture(MUDRA_CAMERA_INDEX)
+    if not camera.isOpened():
+        print(f"Câmera de mudra (índice {MUDRA_CAMERA_INDEX}) não abriu; "
+              "mudra vai usar a câmera do rosto.")
+        camera.release()
+        return
+    _configurar_captura(camera, MUDRA_CAPTURE_WIDTH, MUDRA_CAPTURE_HEIGHT, "mudra")
+    try:
+        while not stop_event.is_set():
+            ok, frame = camera.read()
+            if not ok:
+                print("Câmera de mudra parou de entregar frame; caindo na do rosto.")
+                break
+            latest_hand_frame.set(FramePacket(frame=frame.copy(), timestamp=time.monotonic()))
+    finally:
+        camera.release()
+
+
 def _camera_worker(
     stop_event: Event,
     latest_frame: LatestValue,
@@ -297,17 +351,7 @@ def _camera_worker(
         camera.release()
         return
 
-    # Resolução de captura (opt-in). Padrão da webcam costuma ser 640x480, onde a
-    # mão do visitante LONGE vira poucos pixels e o detector de mudra falha. Subir
-    # a resolução dá mais pixels na mão. CUIDADO: a atenção/emoção processam o
-    # frame, então resolução maior = mais CPU (pode derrubar o FPS do gaze na Pi).
-    # 0 = não força nada (comportamento atual).
-    if CAPTURE_WIDTH and CAPTURE_HEIGHT:
-        camera.set(cv2.CAP_PROP_FRAME_WIDTH, CAPTURE_WIDTH)
-        camera.set(cv2.CAP_PROP_FRAME_HEIGHT, CAPTURE_HEIGHT)
-        real_w = int(camera.get(cv2.CAP_PROP_FRAME_WIDTH))
-        real_h = int(camera.get(cv2.CAP_PROP_FRAME_HEIGHT))
-        print(f"Câmera: pedido {CAPTURE_WIDTH}x{CAPTURE_HEIGHT}, real {real_w}x{real_h}.")
+    _configurar_captura(camera, CAPTURE_WIDTH, CAPTURE_HEIGHT, "gaze")
 
     try:
         while not stop_event.is_set():
@@ -381,7 +425,7 @@ def _attention_worker(
 
 def _mudra_worker(
     stop_event: Event,
-    latest_frame: LatestValue,
+    latest_hand_frame: LatestValue,
     latest_attention: LatestValue,
     latest_mudra: LatestValue,
     mudra_client: MudraClient,
@@ -391,7 +435,8 @@ def _mudra_worker(
     Redesenho: o mudra NÃO é mais gatilho nem turno. Este worker só publica um
     MudraProbe por amostra para o leitor na câmera; quem usa o mudra de fato é o
     Conductor, que faz uma detecção one-shot na hora de falar e a manda como
-    tempero do contexto (o gaze é o único gatilho).
+    tempero do contexto (o gaze é o único gatilho). O frame vem da câmera de
+    MÃOS (que pode ser a mesma do rosto no modo de uma câmera).
     """
     interval = 1.0 / max(MUDRA_SAMPLE_FPS, 0.1)
 
@@ -400,7 +445,7 @@ def _mudra_worker(
             time.sleep(interval)
 
             attention: AttentionPacket | None = latest_attention.get()
-            frame_packet: FramePacket | None = latest_frame.get()
+            frame_packet: FramePacket | None = latest_hand_frame.get()
 
             if attention is None or attention.result.face_box is None or frame_packet is None:
                 latest_mudra.set(MudraProbe(status="no_face"))
@@ -471,6 +516,7 @@ def _event_worker(
     latest_frame: LatestValue,
     latest_attention: LatestValue,
     latest_emotion: LatestValue,
+    latest_hand_frame: LatestValue,
     latest_snapshot: LatestValue,
     gate: InteractionGate,
     board: StatusBoard,
@@ -491,6 +537,7 @@ def _event_worker(
             latest_frame=latest_frame,
             latest_attention=latest_attention,
             latest_emotion=latest_emotion,
+            latest_hand_frame=latest_hand_frame,
             latest_snapshot=latest_snapshot,
         )
         while not stop_event.is_set():
@@ -528,7 +575,12 @@ def run() -> None:
     gate = InteractionGate(cooldown=INTERACTION_COOLDOWN)
     board = StatusBoard()
 
-    workers = (
+    # Duas câmeras? Só quando MUDRA_CAMERA_INDEX aponta para uma câmera diferente.
+    # Senão, o frame das mãos É o frame do rosto (mesmo objeto) — modo 1 câmera.
+    duas_cameras = MUDRA_CAMERA_INDEX >= 0 and MUDRA_CAMERA_INDEX != CAMERA_INDEX
+    latest_hand_frame = LatestValue() if duas_cameras else latest_frame
+
+    workers = [
         Thread(
             target=_camera_worker,
             args=(stop_event, latest_frame, attention_frames),
@@ -545,7 +597,7 @@ def run() -> None:
             target=_mudra_worker,
             args=(
                 stop_event,
-                latest_frame,
+                latest_hand_frame,
                 latest_attention,
                 latest_mudra,
                 mudra_client,
@@ -567,6 +619,7 @@ def run() -> None:
                 latest_frame,
                 latest_attention,
                 latest_emotion,
+                latest_hand_frame,
                 latest_snapshot,
                 gate,
                 board,
@@ -576,7 +629,17 @@ def run() -> None:
             name="event-worker",
             daemon=True,
         ),
-    )
+    ]
+    if duas_cameras:
+        print(f"Modo DUAS câmeras: gaze={CAMERA_INDEX}, mudra={MUDRA_CAMERA_INDEX}.")
+        workers.append(
+            Thread(
+                target=_mudra_camera_worker,
+                args=(stop_event, latest_hand_frame),
+                name="mudra-camera-worker",
+                daemon=True,
+            )
+        )
 
     for worker in workers:
         worker.start()
@@ -603,7 +666,7 @@ def run() -> None:
                         attention_packet.gaze_duration,
                     )
                     face_present = attention_packet.result.face_box is not None
-                draw_mudra_probe(frame, latest_mudra.get(), MUDRA_MIN_PROB)
+                draw_mudra_probe(frame, latest_mudra.get(), MUDRA_MIN_PROB, draw_hands=not duas_cameras)
                 now = time.monotonic()
                 board_snapshot = board.snapshot()
                 draw_affect_moktak_hud(frame, board_snapshot, now)

@@ -97,6 +97,7 @@ class Conductor:
         latest_frame: LatestValue,
         latest_attention: LatestValue,
         latest_emotion: LatestValue,
+        latest_hand_frame: LatestValue,
         latest_snapshot: LatestValue,
     ) -> None:
         self._stop = stop_event
@@ -105,6 +106,9 @@ class Conductor:
         # Expressão aparente lida CONTINUAMENTE por uma thread dedicada (suavizada);
         # o Conductor apenas consome a última leitura, em vez de detectar por fase.
         self._latest_emotion = latest_emotion
+        # Frame para o detector de mudra: câmera das MÃOS (= câmera do rosto no
+        # modo de uma câmera). Separa o campo largo do gaze do campo apertado da mão.
+        self._latest_hand_frame = latest_hand_frame
         self._board = board
         self._latest_frame = latest_frame
         self._latest_attention = latest_attention
@@ -166,7 +170,7 @@ class Conductor:
         # Já começa no andamento que a expressão ao vivo pede.
         emotion = self._latest_emotion.get()
         self._start_beat(emotion)
-        mudra = self._mudra_client.detect(event.frame)  # one-shot p/ enriquecer
+        mudra = self._mudra_client.detect(self._mudra_frame(event.frame))  # one-shot
         self._session_mudra = mudra  # abre a sessão (Abhaya, etc.)
 
         tempero = (f" +mudra({mudra.label})" if mudra else "")
@@ -225,11 +229,11 @@ class Conductor:
         # 🪵 A batida volta enquanto sobe o áudio, o servidor processa
         # (STT+LLM+TTS) e a resposta desce — cobre qualquer latência de rede e
         # emenda direto na fala, que a mixa abafada por baixo.
-        frame_packet: FramePacket | None = self._latest_frame.get()
-        # Detecta o mudra mostrado AGORA e o envia no contexto: sem isso, uma
-        # pergunta dêitica ("what is this mudra?") não tem como ser ancorada e
-        # o RAG casa o texto por acaso (respondeu Namaskar vendo Abhaya).
-        mudra_now = self._mudra_client.detect(frame_packet.frame) if frame_packet else None
+        hand_packet: FramePacket | None = self._latest_hand_frame.get()
+        # Detecta o mudra mostrado AGORA (na câmera das mãos) e o envia no contexto:
+        # sem isso, uma pergunta dêitica ("what is this mudra?") não tem como ser
+        # ancorada e o RAG casa o texto por acaso (respondeu Namaskar vendo Abhaya).
+        mudra_now = self._mudra_client.detect(hand_packet.frame) if hand_packet else None
         # A mão pode ter baixado ao falar (ou a pergunta é sobre o mudra feito
         # ANTES). Se nada é detectado agora, ancora no gesto que abriu a interação
         # — senão "what was that mudra I made before?" casa por acaso (respondeu
@@ -389,6 +393,13 @@ class Conductor:
         snapshot = frame.copy()
         draw_emotion_overlay(snapshot, emotion)
         self._latest_snapshot.set(EmotionSnapshot(frame=snapshot, emotion=emotion))
+
+    def _mudra_frame(self, fallback):
+        """Frame para o detector de mudra: o mais recente da câmera das mãos, ou
+        o `fallback` (frame do gatilho) se a câmera de mãos ainda não publicou /
+        falhou. No modo de uma câmera, a de mãos É a do rosto."""
+        hand = self._latest_hand_frame.get()
+        return hand.frame if hand is not None else fallback
 
     def _face_present(self) -> bool:
         attention: AttentionPacket | None = self._latest_attention.get()
