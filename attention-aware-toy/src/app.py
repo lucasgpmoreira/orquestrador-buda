@@ -162,12 +162,15 @@ def _draw_hand_outlines(frame: NDArray[np.uint8], probe: MudraProbe, color) -> N
     de segundo em relação ao vídeo — é exatamente o que o classificador viu.
     """
     height, width = frame.shape[:2]
+    s = max(1.0, width / 640.0)  # escala p/ frames grandes (a câmera de mãos é 1080p)
+    lw = max(2, int(round(2 * s)))
+    r = max(3, int(round(3 * s)))
     for hand in probe.hands:
         points = [(int(x * width), int(y * height)) for x, y in hand]
         for a, b in _HAND_CONNECTIONS:
-            cv2.line(frame, points[a], points[b], color, 2, cv2.LINE_AA)
+            cv2.line(frame, points[a], points[b], color, lw, cv2.LINE_AA)
         for point in points:
-            cv2.circle(frame, point, 3, (255, 255, 255), -1, cv2.LINE_AA)
+            cv2.circle(frame, point, r, (255, 255, 255), -1, cv2.LINE_AA)
 
 
 def draw_mudra_probe(
@@ -185,36 +188,40 @@ def draw_mudra_probe(
     """
     font = cv2.FONT_HERSHEY_SIMPLEX
     width = frame.shape[1]
-    x0 = width - 332  # bloco fixo de ~320px encostado à direita
+    # Escala tudo pelo tamanho do frame — num 1080p (câmera de mãos) o texto fixo
+    # ficava minúsculo. s=1 em 640px, ~3 em 1920px.
+    s = max(1.0, width / 640.0)
+    bw = int(340 * s)                 # largura do bloco
+    x0 = width - bw
+    pad = int(8 * s)
+    big, small = 0.6 * s, 0.5 * s     # tamanhos de fonte
+    th = max(1, int(round(2 * s)))
 
-    def line(text: str, y: int, scale: float, color, thickness: int = 1) -> None:
-        cv2.putText(frame, text, (x0 + 8, y), font, scale, color, thickness, cv2.LINE_AA)
+    def line(text: str, y: int, scale: float, color, thickness: int) -> None:
+        cv2.putText(frame, text, (x0 + pad, int(y * s)), font, scale, color, thickness, cv2.LINE_AA)
 
-    if probe is None or probe.status == "no_face":
-        shade_region(frame, x0, 8, width - 8, 40)
-        line("MUDRA: aguardando rosto", 30, 0.55, (160, 160, 160), 2)
-        return
-    if probe.status == "no_hand":
-        shade_region(frame, x0, 8, width - 8, 40)
-        line("MUDRA: nenhuma mao detectada", 30, 0.55, (140, 140, 220), 2)
+    if probe is None or probe.status == "no_hand":
+        shade_region(frame, x0, int(8 * s), width - pad, int(42 * s))
+        texto = "MUDRA: procurando mao..." if probe is None else "MUDRA: nenhuma mao"
+        line(texto, 30, big, (150, 150, 150), th)
         return
 
     # status == "sampling": há uma detecção crua.
     passed = probe.probability >= min_prob
     color = (0, 220, 0) if passed else (0, 170, 255)  # verde confiante / laranja fraco
     # Em duas câmeras, o esqueleto vem da câmera de MÃOS e não bate com o vídeo
-    # do rosto exibido — então não desenha (o texto abaixo continua valendo).
+    # do rosto exibido — então só desenha quando é a própria câmera de mãos.
     if draw_hands:
         _draw_hand_outlines(frame, probe, color)
 
-    shade_region(frame, x0, 8, width - 8, 92)
+    shade_region(frame, x0, int(8 * s), width - pad, int(96 * s))
     maos = f"  ({probe.n_hands} " + ("mao)" if probe.n_hands == 1 else "maos)")
-    line(f"MUDRA: {probe.label}  {probe.probability:.2f}{maos}", 30, 0.55, color, 2)
-    line("(tempero da fala, nao dispara)", 54, 0.45, (190, 190, 190))
+    line(f"MUDRA: {probe.label}  {probe.probability:.2f}{maos}", 30, big, color, th)
+    line("(tempero da fala, nao dispara)", 56, small, (190, 190, 190), max(1, th - 1))
 
     if probe.topk:
         outros = "  ".join(f"{lbl} {prob:.2f}" for lbl, prob in probe.topk)
-        line(f"depois: {outros}", 80, 0.45, (200, 200, 200))
+        line(f"depois: {outros}", 82, small, (200, 200, 200), max(1, th - 1))
 
 
 # Cores (BGR) por valência da expressão aparente — mesma leitura que afina o moktak.
@@ -427,17 +434,14 @@ def _attention_worker(
 def _mudra_worker(
     stop_event: Event,
     latest_hand_frame: LatestValue,
-    latest_attention: LatestValue,
     latest_mudra: LatestValue,
     mudra_client: MudraClient,
 ) -> None:
-    """Amostra o mudra ao vivo enquanto há rosto — apenas para exibição.
+    """Amostra o mudra ao vivo — INDEPENDENTE de rosto — apenas para exibição.
 
-    Redesenho: o mudra NÃO é mais gatilho nem turno. Este worker só publica um
-    MudraProbe por amostra para o leitor na câmera; quem usa o mudra de fato é o
-    Conductor, que faz uma detecção one-shot na hora de falar e a manda como
-    tempero do contexto (o gaze é o único gatilho). O frame vem da câmera de
-    MÃOS (que pode ser a mesma do rosto no modo de uma câmera).
+    O mudra é tempero, não gatilho; a mão não depende de haver um rosto no quadro,
+    então aqui só publicamos o que a API vê AGORA na câmera de mãos, a
+    MUDRA_SAMPLE_FPS. (Quem usa o mudra de fato é o Conductor, na hora de falar.)
     """
     interval = 1.0 / max(MUDRA_SAMPLE_FPS, 0.1)
 
@@ -445,12 +449,9 @@ def _mudra_worker(
         while not stop_event.is_set():
             time.sleep(interval)
 
-            attention: AttentionPacket | None = latest_attention.get()
             frame_packet: FramePacket | None = latest_hand_frame.get()
-
-            if attention is None or attention.result.face_box is None or frame_packet is None:
-                latest_mudra.set(MudraProbe(status="no_face"))
-                continue
+            if frame_packet is None:
+                continue  # câmera ainda não entregou frame
 
             detection = mudra_client.detect(frame_packet.frame)
             if detection is None:
@@ -599,7 +600,6 @@ def run() -> None:
             args=(
                 stop_event,
                 latest_hand_frame,
-                latest_attention,
                 latest_mudra,
                 mudra_client,
             ),
