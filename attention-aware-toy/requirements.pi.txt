@@ -22,3 +22,6 @@ numpy>=1.26,<2.0
 requests>=2.31
 sounddevice>=0.4.6
 scipy>=1.11
+# Servos do robô (PCA9685 via I2C). Só na Pi; se faltar, os servos degradam
+# pra no-op. Requer servo_config.py na pasta do app e SERVOS_ENABLED=1.
+adafruit-circuitpython-servokit>=1.3

@@ -54,9 +54,11 @@ from src.config import (
     MOKTAK_ADAPT_INTERVAL,
     MOKTAK_ENABLED,
     MOKTAK_GAIN,
+    SERVOS_ENABLED,
     TTS_SPEED,
     TTS_VOICE,
 )
+from src.robot import ServoController
 from src.debug import draw_emotion_overlay
 from src.emotions import EmotionState
 from src.state import (
@@ -124,6 +126,10 @@ class Conductor:
         )
         self._board.update(moktak_on=self._moktak is not None)
 
+        # Corpo do robô (servos). Criado UMA vez; degrada pra no-op sem hardware.
+        # Sobe/desce numa thread própria, então disparar um gesto não bloqueia a fala.
+        self._servos = ServoController(stop_event, enabled=SERVOS_ENABLED)
+
         # Estado por sessão (reiniciado em run_session).
         self._history: list[dict] = []
         self._reply = None
@@ -155,6 +161,10 @@ class Conductor:
         while phase != _END and not self._stop.is_set():
             phase = handlers[phase]()
 
+        # Fim da sessão (por qualquer caminho, inclusive aborto): o corpo volta
+        # ao repouso, para não ficar virado/inclinado entre visitantes.
+        self._servos.rest()
+
     # -- Fases -------------------------------------------------------------
 
     def _phase_noticed(self) -> str:
@@ -165,6 +175,7 @@ class Conductor:
         """
         event = self._event
         play_cue(cues.NOTICED)  # 🔔 "eu te vejo" — imediato
+        self._servos.perform("greet")  # 🤖 vira o corpo pro visitante (não bloqueia)
         self._board.update(phase=PHASE_THINKING, trigger=event.trigger, visitor_said="")
 
         # 🪵 A batida entra cobrindo a detecção one-shot do mudra e o /interagir
@@ -274,6 +285,7 @@ class Conductor:
     def _phase_close(self) -> str:
         """Encerra a sessão com uma despedida audível."""
         self._stop_beat()  # 🪵 o pulso morre antes da despedida
+        self._servos.perform("farewell")  # 🤖 leve reverência (o rest() vem no fim da sessão)
         play_cue(cues.FAREWELL)  # 🔔 "vá em paz"
         print(f"■ fim da interação (pausa de {INTERACTION_COOLDOWN:.0f}s)\n")
         return _END

@@ -102,6 +102,12 @@ VAD_ENERGY_THRESHOLD = _env_float("VAD_ENERGY_THRESHOLD", 0.01)
 EMOTION_SAMPLE_FPS = _env_float("EMOTION_SAMPLE_FPS", 5.0)
 EMOTION_SMOOTH_SECONDS = _env_float("EMOTION_SMOOTH_SECONDS", 1.2)
 
+# --- Servos (corpo do robô) ---
+# Move a estátua (cabeça/tronco/braços) nas fases da interação. Tenta ligar por
+# padrão; se não houver hardware/servo_config (ex.: no pop-os), degrada pra no-op
+# sozinho. Ponha 0 para forçar desligado mesmo na Pi.
+SERVOS_ENABLED = _env_bool("SERVOS_ENABLED", True)
+
 # --- Moktak (목탁) ---
 # A batida de madeira que dá pulso à sessão: cobre as esperas e segue ABAFADA
 # sob a fala do Buda. Desligue (MOKTAK_ENABLED=0) para voltar ao hum "hmm..."
