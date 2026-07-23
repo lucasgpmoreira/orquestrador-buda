@@ -30,6 +30,7 @@ tece na resposta via Ollama. Assim a experiência tem uma só porta de entrada.
 """
 
 import logging
+import time
 from contextlib import contextmanager
 from threading import Event, Thread
 
@@ -48,6 +49,7 @@ from src.clients import MudraDetection, SLMClient
 from src.config import (
     AUDIO_DEVICE,
     AUDIO_ENABLED,
+    FACE_ABSENCE_GRACE_SECONDS,
     INTERACTION_COOLDOWN,
     MOKTAK_ADAPT_INTERVAL,
     MOKTAK_ENABLED,
@@ -402,8 +404,21 @@ class Conductor:
         return hand.frame if hand is not None else fallback
 
     def _face_present(self) -> bool:
-        attention: AttentionPacket | None = self._latest_attention.get()
-        return attention is not None and attention.result.face_box is not None
+        """True se há rosto AGORA, ou se ele reaparece dentro da janela de
+        tolerância. Assim um desvio curto do olhar (ou uma piscada da detecção)
+        NÃO encerra a conversa — só uma ausência sustentada por
+        FACE_ABSENCE_GRACE_SECONDS. Quando há rosto, retorna na hora (sem espera);
+        só paga a espera quando o rosto sumiu, aguardando ele voltar.
+        """
+        deadline = time.monotonic() + FACE_ABSENCE_GRACE_SECONDS
+        while not self._stop.is_set():
+            attention: AttentionPacket | None = self._latest_attention.get()
+            if attention is not None and attention.result.face_box is not None:
+                return True
+            if time.monotonic() >= deadline:
+                return False
+            time.sleep(0.1)
+        return False
 
     def _speak_audio(self, reply_audio: bytes | None) -> None:
         """Fala a resposta — sobre a batida abafada, quando há moktak tocando."""

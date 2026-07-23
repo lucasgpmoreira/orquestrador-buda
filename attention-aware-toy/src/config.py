@@ -79,6 +79,10 @@ MUDRA_MIN_PROB = _env_float("MUDRA_MIN_PROB", 0.6)
 
 # --- Interaction gating (o gaze é o único gatilho) ---
 INTERACTION_COOLDOWN = _env_float("INTERACTION_COOLDOWN", 15.0)
+# DURANTE a conversa, quanto tempo o rosto pode sumir sem encerrar. O visitante
+# não precisa encarar o tempo todo — um desvio curto (ou uma piscada da detecção)
+# não deve terminar a experiência. Só uma ausência sustentada além disso encerra.
+FACE_ABSENCE_GRACE_SECONDS = _env_float("FACE_ABSENCE_GRACE_SECONDS", 4.0)
 
 # --- Audio output / voice conversation ---
 AUDIO_ENABLED = _env_bool("AUDIO_ENABLED", True)
