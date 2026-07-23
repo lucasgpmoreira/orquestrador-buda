@@ -40,9 +40,11 @@ MIN_MOVE_DURATION = 0.15  # s — piso p/ um micro-movimento não virar salto
 # ±limites das juntas; o move_smooth ainda faz clamp por garantia. Conservador de
 # propósito — calibre no robô real. head é PAN (giro), não nod.
 _GESTURES: dict[str, list[tuple[int, float]]] = {
-    # "eu te vejo": vira a cabeça pro visitante e inclina o tronco (braços sobem
-    # via acoplamento da cintura).
-    "greet": [(0, -18.0), (5, -12.0)],
+    # "eu te vejo": vira a cabeça pro visitante, inclina o tronco (braços sobem
+    # via acoplamento da cintura) e ergue de leve a mão direita numa saudação —
+    # movimento sereno (levanta e assenta), não um aceno agitado. O rest() no fim
+    # da sessão devolve a mão ao home.
+    "greet": [(0, -18.0), (5, -12.0), (4, 22.0), (4, 8.0)],
     # postura atenta: orienta a cabeça de leve e assenta o tronco.
     "listen": [(0, -6.0), (5, 0.0)],
     # despedida: uma leve reverência com a cintura, depois repouso.
